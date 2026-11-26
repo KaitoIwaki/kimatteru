@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUKKO（ルッコ）— 未定の予定も入れられるカレンダー</title>
+<meta name="description" content="バイトのシフトも飲み会も、まだの予定は点線で。決まったら、ワンタップで塗りに。登録なし・広告なし、予定は iPhone の中だけ。無料の iPhone アプリです。">
+<meta name="apple-itunes-app" content="app-id=6794792375">
+<meta name="theme-color" content="#F6F7F9">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" href="lp/favicon.png">
+<link rel="apple-touch-icon" href="lp/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LUKKO">
+<meta property="og:title" content="LUKKO（ルッコ）— 未定の予定も入れられるカレンダー">
+<meta property="og:description" content="まだの予定は点線、決まったら塗り。登録なし・広告なし・無料の iPhone アプリ。">
+<meta property="og:url" content="https://kaitoiwaki.github.io/kimatteru/">
+<meta property="og:image" content="https://kaitoiwaki.github.io/kimatteru/lp/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+  :root{--paper:#F6F7F9;--card:#FFFFFF;--ink:#0B0D10;--soft:#3D4148;--mut:#6B7079;--line:#E3E6EB;
+    --green:#1D9E75;--green-d:#147A5A;--green-bg:#E6F4EE;--purple:#8A7AB8;--purple-bg:#E7E2F3;--coral:#D2916A;--coral-bg:#F7E3D6}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.75}
+  img{max-width:100%;height:auto;display:block}
+  a{color:inherit}
+  .wrap{max-width:68rem;margin:0 auto;padding:0 1rem}
+
+  /* 上の帯 */
+  header{padding:1.1rem 0}
+  .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;font-weight:900;letter-spacing:.12em;font-size:1.05rem}
+  .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+
+  /* はじめ */
+  .hero{display:grid;gap:2rem;align-items:center;padding-top:1.5rem;padding-bottom:3rem}
+  @media (min-width:880px){.hero{grid-template-columns:1.05fr 1fr;gap:3rem;padding-top:3rem;padding-bottom:4.5rem}}
+  .eyebrow{display:inline-block;font-weight:800;font-size:.82rem;color:var(--green-d);background:var(--green-bg);padding:.2rem .7rem;border-radius:99px;margin-bottom:1rem}
+  h1{font-size:clamp(1.9rem,7.6vw,3.2rem);line-height:1.22;font-weight:900;letter-spacing:-.01em;margin:0 0 1.1rem;text-wrap:balance}
+  .nb{display:inline-block}
+  .lead{font-size:clamp(1rem,2.6vw,1.15rem);color:var(--soft);margin:0 0 1.6rem;font-weight:500}
+
+  /* 点線 → 塗り（このアプリのいちばんの見どころを、その場で） */
+  .demo{display:flex;align-items:center;gap:.8rem;margin:0 0 1.8rem;flex-wrap:wrap}
+  .chip{position:relative;height:2.6rem;min-width:7.2rem;padding:0 1rem;border-radius:.7rem;font-weight:800;display:flex;align-items:center;
+    color:#5A3420;border:2px dashed var(--coral);background:rgba(247,227,214,.45)}
+  .chip .fill{position:absolute;inset:-2px;border-radius:.7rem;background:var(--coral-bg);border:2px solid var(--coral);
+    clip-path:inset(0 100% 0 0);animation:fill 4.2s cubic-bezier(.3,.9,.3,1) infinite}
+  .chip span{position:relative}
+  .chip .ok{position:absolute;right:.55rem;width:1.15rem;height:1.15rem;opacity:0;animation:ok 4.2s infinite}
+  .arrow{color:var(--mut);font-weight:700;font-size:.85rem}
+  @keyframes fill{0%,30%{clip-path:inset(0 100% 0 0)}48%,88%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 0);opacity:0}}
+  @keyframes ok{0%,46%{opacity:0;transform:scale(.6)}54%{opacity:1;transform:scale(1.15)}60%,88%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  @media (prefers-reduced-motion:reduce){.chip .fill{animation:none;clip-path:inset(0 0 0 0)}.chip .ok{animation:none;opacity:1}}
+
+  .cta{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:.55rem;background:var(--ink);color:#fff;text-decoration:none;font-weight:800;
+    padding:.95rem 1.4rem;border-radius:14px;font-size:1rem;box-shadow:0 8px 24px rgba(11,13,16,.18)}
+  .btn:hover{background:#23262c}
+  .btn svg{width:20px;height:20px}
+  .note{font-size:.82rem;color:var(--mut);margin-top:.7rem}
+  .qr{display:none;align-items:center;gap:.8rem;font-size:.8rem;color:var(--mut);line-height:1.5}
+  .qr img{width:84px;height:84px;background:#fff;padding:7px;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+  @media (min-width:880px) and (hover:hover){.qr{display:flex}}
+  /* 本物の画面を iPhone の枠に入れる */
+  .stage{position:relative;display:flex;justify-content:center;padding:1rem 0}
+  .stage::before{content:"";position:absolute;inset:8% 4% 8% 4%;border-radius:32px;border:3px dashed var(--green);background:var(--green-bg)}
+  .stage::after{content:"";position:absolute;inset:8% 4% 8% 52%;border-radius:0 32px 32px 0;background:var(--green)}
+  .phone{position:relative;z-index:1;width:min(78vw,300px);background:#0B0B0C;border-radius:46px;padding:10px;box-shadow:0 0 0 2px #2a2c30,0 30px 70px rgba(11,13,16,.28)}
+  .phone img{border-radius:37px;width:100%;height:auto}
+  .phone .isl{position:absolute;left:50%;top:21px;width:84px;height:24px;transform:translateX(-50%);border-radius:99px;background:#000}
+
+  /* できること */
+  section{padding:3.2rem 0}
+  h2{font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.3;font-weight:900;margin:0 0 .6rem;text-wrap:balance}
+  .sec-lead{color:var(--soft);margin:0 0 2rem}
+  .feats{display:grid;gap:1.2rem}
+  @media (min-width:760px){.feats{grid-template-columns:repeat(3,1fr)}}
+  .feat{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+  .feat .shot{background:var(--green-bg);padding:1.4rem 1.4rem 0;height:22rem;overflow:hidden;display:flex;justify-content:center}
+  .feat:nth-child(2) .shot{background:#ECEAF4}.feat:nth-child(3) .shot{background:#F5EEE8}
+  .feat .shot .phone{width:15rem;border-radius:34px 34px 0 0;padding:8px 8px 0;box-shadow:0 0 0 2px #2a2c30}
+  .feat .shot .phone img{border-radius:27px 27px 0 0}
+  .feat .shot .isl{top:15px;width:64px;height:19px}
+  .feat div{padding:1rem 1.1rem 1.2rem}
+  .feat b{display:block;font-size:1.08rem;font-weight:900;margin-bottom:.2rem}
+  .feat p{margin:0;color:var(--soft);font-size:.92rem}
+
+  /* 画面の写真（横に流す） */
+  .gallery{display:flex;gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.4rem 1rem 1.2rem;margin:0 -1rem;scrollbar-width:thin}
+  .gallery img{flex:0 0 auto;width:min(58vw,12.5rem);border-radius:16px;scroll-snap-align:start;box-shadow:0 0 0 1px var(--line)}
+  .gallery img.wide{width:min(116vw,25rem)}
+
+  /* 約束 */
+  .promise{display:grid;gap:.8rem;grid-template-columns:repeat(2,1fr)}
+  @media (min-width:760px){.promise{grid-template-columns:repeat(4,1fr)}}
+  .promise div{background:var(--green);color:#fff;border-radius:18px;padding:1.1rem 1rem;font-weight:900;font-size:1.05rem;line-height:1.4}
+  .promise div:last-child{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+  .promise small{display:block;font-weight:600;font-size:.78rem;opacity:.85;margin-top:.35rem}
+
+  /* 最後 */
+  .end{text-align:center;padding-top:3.5rem;padding-bottom:4rem}
+  .end h2{margin-bottom:1.2rem}
+  .end .cta{justify-content:center}
+  footer{border-top:1px solid var(--line);padding:1.6rem 0 2.4rem;font-size:.82rem;color:var(--mut)}
+  footer nav{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-bottom:.8rem}
+  footer a{text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  /* ---- スクロールで動く ---- */
+  /* 出てくる（下から、少し遅らせて順に） */
+  .js [data-reveal]{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0s),transform .8s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+  .js [data-reveal].in{opacity:1;transform:none}
+  /* はじめの iPhone は下から起き上がる。スクロールすると少し遅れてついてくる */
+  .js .stage .phone{animation:rise 1.1s .2s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(70px) rotate(-4deg)}to{opacity:1;transform:none}}
+  .stage{will-change:transform}
+  /* できることの iPhone は、カードが出たあとに下からせり上がる */
+  .js .feat .shot .phone{transform:translateY(60px);transition:transform 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) + .2s)}
+  .js .feat.in .shot .phone{transform:none}
+
+  /* 見せ場：スクロールするたびに、点線の予定が 1 つずつ塗りに変わる */
+  .flow{position:relative;height:280vh}
+  .flow-in{position:sticky;top:0;height:100vh;display:flex;align-items:center;overflow:hidden}
+  .flow-grid{display:grid;gap:1.6rem;width:100%}
+  @media (min-width:880px){.flow-grid{grid-template-columns:1fr 1fr;gap:3rem;align-items:center}}
+  .flow-k{font-weight:800;color:var(--green-d);margin:0 0 .3rem;font-size:.9rem}
+  .flow-count{display:flex;align-items:baseline;gap:.35rem;font-weight:800;color:var(--soft);margin:1rem 0 .7rem}
+  .flow-count b{font-size:clamp(2.6rem,9vw,3.6rem);line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block;min-width:1.1ch;transition:color .4s}
+  .flow-count.zero b{color:var(--green)}
+  .flow-count .done{margin-left:.5rem;color:var(--green);opacity:0;transform:translateY(6px);transition:.4s}
+  .flow-count.zero .done{opacity:1;transform:none}
+  .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;max-width:22rem}
+  .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .35s cubic-bezier(.3,.9,.3,1)}
+  .chips{list-style:none;margin:0;padding:0;display:grid;gap:.65rem}
+  .chips li{position:relative;display:flex;align-items:center;gap:.9rem;padding:.85rem 1.1rem;border-radius:14px;border:2px dashed var(--c);background:rgba(255,255,255,.65);color:var(--k);font-weight:800}
+  .chips li::before{content:"";position:absolute;inset:-2px;border-radius:14px;background:var(--bg);border:2px solid var(--c);clip-path:inset(0 100% 0 0);transition:clip-path .55s cubic-bezier(.3,.9,.3,1)}
+  .chips li > *{position:relative}
+  .chips li .dt{font-size:.8rem;font-weight:700;opacity:.7;min-width:5.6em}
+  .chips li svg{margin-left:auto;width:1.45rem;height:1.45rem;opacity:0;transform:scale(.3);transition:opacity .3s .25s,transform .45s .25s cubic-bezier(.3,1.7,.5,1)}
+  .chips li.on::before{clip-path:inset(0 0 0 0)}
+  .chips li.on{animation:pop .55s .2s cubic-bezier(.3,1.6,.5,1)}
+  .chips li.on svg{opacity:1;transform:none}
+  @keyframes pop{45%{transform:scale(1.035)}}
+
+  /* 約束：点線の枠から、塗りに変わって出てくる */
+  .js .promise div{transition:background-color .6s var(--d,0s),color .6s var(--d,0s),outline-color .6s var(--d,0s),transform .7s cubic-bezier(.3,1.5,.5,1) var(--d,0s);outline:2px dashed transparent;outline-offset:-2px}
+  .js .promise:not(.in) div{background:transparent;color:var(--green-d);outline-color:var(--green);transform:scale(.96)}
+  .js .promise:not(.in) div:last-child{box-shadow:none}
+
+  @media (prefers-reduced-motion:reduce){
+    .js [data-reveal],.js .feat .shot .phone,.js .stage .phone{opacity:1;transform:none;animation:none;transition:none}
+    .flow{height:auto}.flow-in{position:static;height:auto;padding:3rem 0}
+  }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="./"><img src="lp/icon-180.png" alt="" width="34" height="34">LUKKO</a>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow" data-reveal>iPhone アプリ・無料</span>
+      <h1 data-reveal style="--d:.08s"><span class="nb">未定の予定も、</span><br><span class="nb">入れられる</span><span class="nb">カレンダー。</span></h1>
+      <p class="lead" data-reveal style="--d:.16s"><span class="nb">バイトのシフトも飲み会も、</span><span class="nb">まだの予定は点線で。</span><br><span class="nb">決まったら、</span><span class="nb">ワンタップで塗りに。</span></p>
+      <div class="demo" aria-hidden="true" data-reveal style="--d:.24s">
+        <div class="chip"><div class="fill"></div><span>飲み会</span>
+          <svg class="ok" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#1D9E75"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="arrow">押すだけで、まだ → 決まった</span>
+      </div>
+      <div class="cta" data-reveal style="--d:.32s">
+        <a class="btn" href="https://apps.apple.com/jp/app/id6794792375">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          App Store で無料ダウンロード</a>
+        <div class="qr"><img src="lp/qr.svg" alt="App Store のページの QR コード" width="84" height="84"><span>iPhone のカメラで<br>読み取ってください</span></div>
+      </div>
+      <p class="note" data-reveal style="--d:.4s">iPhone 用（iOS 17 以上）。登録はいりません。</p>
+    </div>
+    <div class="stage" id="stage"><div class="phone"><img src="lp/month.webp" alt="LUKKO の月の画面。まだの予定は点線、決まった予定は塗りで表示される" width="600" height="1304"><div class="isl"></div></div></div>
+  </div>
+
+
+  <section class="flow" id="flow" aria-label="点線の予定が、決まるたびに塗りに変わる">
+    <div class="flow-in">
+      <div class="wrap flow-grid">
+        <div>
+          <p class="flow-k">今月の予定</p>
+          <h2>決まるたびに、<br>塗りになっていく。</h2>
+          <p class="flow-count" id="count"><span>まだ</span><b id="left">5</b><span>件</span><span class="done">ぜんぶ決まった</span></p>
+          <div class="bar"><i id="bar"></i></div>
+        </div>
+        <ul class="chips" id="chips">
+          <li style="--c:#8EBF95;--bg:#CFE3D2;--k:#2E4A33"><span class="dt">12月6日（土）</span><span>バイト希望</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1D9E75"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li style="--c:#D2916A;--bg:#EBC3A8;--k:#5A3420"><span class="dt">12月12日（金）</span><span>忘年会</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1D9E75"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li style="--c:#8A7AB8;--bg:#DDD6EE;--k:#3E3558"><span class="dt">12月15日（月）</span><span>ゼミの発表</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1D9E75"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li style="--c:#8A7AB8;--bg:#DDD6EE;--k:#3E3558"><span class="dt">12月18日（木）</span><span>歯医者</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1D9E75"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+          <li style="--c:#D2916A;--bg:#EBC3A8;--k:#5A3420"><span class="dt">12月24日（水）</span><span>ライブ</span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#1D9E75"/><path d="M5.8 10.4l2.8 2.8 5.6-6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 data-reveal>「この予定、決まってたっけ？」をなくす。</h2>
+      <p class="sec-lead" data-reveal style="--d:.1s">希望を出したシフト、飲み会の候補日、ゼミの発表日。決まっていない予定を、決まっていないまま置けます。</p>
+      <div class="feats">
+        <div class="feat" data-reveal style="--d:0s"><div class="shot"><div class="phone"><img src="lp/f-confirm.webp" alt="点線の予定を押すと、決まったかどうかを聞いてくれる画面" loading="lazy" width="600" height="1304"><div class="isl"></div></div></div>
+          <div><b>決まったら、ワンタップ</b><p>点線の予定を押すと「どうなりました？」と聞いてくれます。</p></div></div>
+        <div class="feat" data-reveal style="--d:.14s"><div class="shot"><div class="phone"><img src="lp/f-free.webp" alt="空いている日だけを画像にして送る画面" loading="lazy" width="600" height="1304"><div class="isl"></div></div></div>
+          <div><b>空いてる日だけ、送れる</b><p>予定の中身は見せずに、空いている日だけを画像で友だちに。</p></div></div>
+        <div class="feat" data-reveal style="--d:.28s"><div class="shot"><div class="phone"><img src="lp/f-askby.webp" alt="決める期限を選ぶ画面" loading="lazy" width="600" height="1304"><div class="isl"></div></div></div>
+          <div><b>決め忘れない</b><p>「決める期限」を付けると、その日の朝にお知らせします。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 data-reveal>画面を見てみる</h2>
+      <div class="gallery" tabindex="0" aria-label="アプリの画面の写真">
+        <img data-reveal style="--d:0.00s" class="wide" src="lp/pano1.webp" alt="未定の予定も入れられる、新しいカレンダー" loading="lazy" width="1200" height="1300">
+        <img data-reveal style="--d:0.10s" src="lp/s3.webp" alt="空いてる日だけ、友だちに送れる" loading="lazy" width="600" height="1300">
+        <img data-reveal style="--d:0.20s" class="wide" src="lp/pano2.webp" alt="決まったらワンタップ。決める期限の朝にお知らせ" loading="lazy" width="1200" height="1300">
+        <img data-reveal style="--d:0.30s" src="lp/s6.webp" alt="予定もバイト時間もひと目で" loading="lazy" width="600" height="1300">
+        <img data-reveal style="--d:0.40s" src="lp/s7.webp" alt="ホーム画面のウィジェットから塗りに" loading="lazy" width="600" height="1300">
+        <img data-reveal style="--d:0.50s" src="lp/s8.webp" alt="登録なし・広告なし・予定は iPhone の中だけ・無料" loading="lazy" width="600" height="1300">
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 data-reveal>シンプルだから、ずっと使える。</h2>
+      <div class="promise">
+        <div style="--d:0.00s">登録なし<small>開いてすぐ使えます</small></div>
+        <div style="--d:0.12s">広告なし<small>画面に余計なものを出しません</small></div>
+        <div style="--d:0.24s">予定は iPhone の中だけ<small>外のサーバーに送りません</small></div>
+        <div style="--d:0.36s">無料<small>いまある機能は、これからも</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap end">
+    <h2 data-reveal>予定は、決まる前から。</h2>
+    <div class="cta" data-reveal style="--d:.12s">
+      <a class="btn" href="https://apps.apple.com/jp/app/id6794792375">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+        App Store で無料ダウンロード</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="legal/support.html">よくある質問</a>
+      <a href="legal/requests.html">みんなの要望</a>
+      <a href="legal/privacy.html">プライバシーポリシー</a>
+      <a href="legal/terms.html">利用規約</a>
+    </nav>
+    <div>© 2026 LUKKO</div>
+  </div>
+</footer>
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 出てくる
+  var els=[].slice.call(document.querySelectorAll('[data-reveal],.promise'));
+  if(reduce||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')})}
+  else{
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -10% 0px',threshold:.12});
+    els.forEach(function(e){io.observe(e)});
+  }
+  // 見せ場：スクロールした量で、点線の予定を 1 つずつ塗りに
+  var flow=document.getElementById('flow'),chips=[].slice.call(document.querySelectorAll('#chips li')),
+      left=document.getElementById('left'),bar=document.getElementById('bar'),count=document.getElementById('count'),stage=document.getElementById('stage');
+  function update(){
+    var vh=innerHeight,r=flow.getBoundingClientRect();
+    var p=reduce?1:Math.min(1,Math.max(0,(vh*.35-r.top)/(r.height-vh*.65)));
+    var n=0;
+    chips.forEach(function(c,i){var on=p>(i+.5)/(chips.length+.4);c.classList.toggle('on',on);if(on)n++});
+    left.textContent=chips.length-n;
+    bar.style.width=(n/chips.length*100)+'%';
+    count.classList.toggle('zero',n===chips.length);
+    // はじめの iPhone は、スクロールより少しゆっくり動く
+    if(!reduce&&scrollY<vh*1.2)stage.style.transform='translateY('+(scrollY*.12)+'px)';
+  }
+  var busy=false;
+  addEventListener('scroll',function(){if(!busy){busy=true;requestAnimationFrame(function(){busy=false;update()})}},{passive:true});
+  addEventListener('resize',update);
+  update();
+})();
+</script>
+</body>
+</html>

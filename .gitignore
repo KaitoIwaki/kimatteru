@@ -17,3 +17,4 @@ app/tools/*.p8
 app/tools/asc.local.json
 
 app/tools/insight.local.json
+lp-preview/
