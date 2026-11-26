@@ -69,22 +69,22 @@
   .stage{position:relative;display:flex;justify-content:center;padding:1rem 0}
   .stage::before{content:"";position:absolute;inset:8% 4% 8% 4%;border-radius:32px;border:3px dashed var(--green);background:var(--green-bg)}
   .stage::after{content:"";position:absolute;inset:8% 4% 8% 52%;border-radius:0 32px 32px 0;background:var(--green)}
-  /* iPhone の枠（iPhone 16 Pro の寸法に合わせる。1em ＝ 本体の幅の 1%）
+  /* iPhone の枠（iPhone 16 Pro の寸法に合わせる。長さはすべて本体の幅 --w に対する割合。文字の大きさ（em）にすると、ブラウザの「最小の文字サイズ」で縁が太くなる）
      縁の金属 1.1%・黒い縁 1.7%・本体の角 16.6%・画面の角 13.7%・
      ダイナミックアイランドは画面の幅の 31%・上から 2.6%。横のボタンは本体の高さに対する位置 */
-  .phone{--w:300px;position:relative;z-index:1;width:var(--w);font-size:calc(var(--w) / 100);border-radius:16.6em;padding:1.1em;
+  .phone{--w:300px;position:relative;z-index:1;width:var(--w);border-radius:calc(var(--w) * 16.6 / 100);padding:calc(var(--w) * 1.1 / 100);
     background:linear-gradient(140deg,#5d6066 0%,#2c2e33 18%,#4b4e54 42%,#2a2c30 62%,#55585e 82%,#303237 100%);
-    box-shadow:inset 0 0 0 .18em rgba(255,255,255,.16),inset 0 0 .5em rgba(0,0,0,.6),0 0 0 .12em #16171a,0 3em 7em rgba(11,13,16,.26),0 1em 2em rgba(11,13,16,.14)}
-  .phone .scr{position:relative;border-radius:15.5em;padding:1.7em;background:#050506;box-shadow:inset 0 0 0 .12em #000}
-  .phone .scr img{width:100%;height:auto;border-radius:13.7em}
-  .phone .scr::after{content:"";position:absolute;inset:1.7em;border-radius:13.7em;pointer-events:none;
+    box-shadow:inset 0 0 0 calc(var(--w) * .18 / 100) rgba(255,255,255,.16),inset 0 0 calc(var(--w) * .5 / 100) rgba(0,0,0,.6),0 0 0 calc(var(--w) * .12 / 100) #16171a,0 calc(var(--w) * 3 / 100) calc(var(--w) * 7 / 100) rgba(11,13,16,.26),0 calc(var(--w) * 1 / 100) calc(var(--w) * 2 / 100) rgba(11,13,16,.14)}
+  .phone .scr{position:relative;border-radius:calc(var(--w) * 15.5 / 100);padding:calc(var(--w) * 1.7 / 100);background:#050506;box-shadow:inset 0 0 0 calc(var(--w) * .12 / 100) #000}
+  .phone .scr img{width:100%;height:auto;border-radius:calc(var(--w) * 13.7 / 100)}
+  .phone .scr::after{content:"";position:absolute;inset:calc(var(--w) * 1.7 / 100);border-radius:calc(var(--w) * 13.7 / 100);pointer-events:none;
     background:linear-gradient(118deg,rgba(255,255,255,.10) 0%,rgba(255,255,255,.03) 28%,transparent 42%)}
-  .phone .di{position:absolute;left:50%;top:calc(1.7em + 2.6em);width:29.6em;height:8.7em;transform:translateX(-50%);border-radius:99em;background:#000;
-    box-shadow:inset 0 0 0 .1em #0c0c0e}
-  .phone .di::after{content:"";position:absolute;right:6.2em;top:50%;width:3.2em;height:3.2em;transform:translateY(-50%);border-radius:50%;
+  .phone .di{position:absolute;left:50%;top:calc(calc(var(--w) * 1.7 / 100) + calc(var(--w) * 2.6 / 100));width:calc(var(--w) * 29.6 / 100);height:calc(var(--w) * 8.7 / 100);transform:translateX(-50%);border-radius:calc(var(--w) * 99 / 100);background:#000;
+    box-shadow:inset 0 0 0 calc(var(--w) * .1 / 100) #0c0c0e}
+  .phone .di::after{content:"";position:absolute;right:calc(var(--w) * 6.2 / 100);top:50%;width:calc(var(--w) * 3.2 / 100);height:calc(var(--w) * 3.2 / 100);transform:translateY(-50%);border-radius:50%;
     background:radial-gradient(circle at 40% 38%,#2a3350 0%,#0d1020 45%,#05060a 70%)}
-  .phone .b{position:absolute;width:.9em;border-radius:.5em;background:linear-gradient(90deg,#26282c,#62656b 45%,#2f3135)}
-  .phone .b.l{left:-.75em}.phone .b.r{right:-.75em}
+  .phone .b{position:absolute;width:calc(var(--w) * .9 / 100);border-radius:calc(var(--w) * .5 / 100);background:linear-gradient(90deg,#26282c,#62656b 45%,#2f3135)}
+  .phone .b.l{left:calc(var(--w) * -.75 / 100)}.phone .b.r{right:calc(var(--w) * -.75 / 100)}
   .phone .act{top:15%;height:4.7%}.phone .vu{top:22.4%;height:8.7%}.phone .vd{top:33.1%;height:8.7%}
   .phone .pw{top:25%;height:11.4%}.phone .cc{top:59%;height:8.6%;background:linear-gradient(90deg,#1d1f22,#4a4d52 45%,#232528)}
   .stage .phone{--w:min(76vw,300px)}
@@ -99,9 +99,9 @@
   .feat .shot{background:var(--green-bg);padding:1.4rem 1.4rem 0;height:22rem;overflow:hidden;display:flex;justify-content:center}
   .feat:nth-child(2) .shot{background:#ECEAF4}.feat:nth-child(3) .shot{background:#F5EEE8}
   .feat .shot .phone{--w:15rem}
-  .feat div{padding:1rem 1.1rem 1.2rem}
-  .feat b{display:block;font-size:1.08rem;font-weight:900;margin-bottom:.2rem}
-  .feat p{margin:0;color:var(--soft);font-size:.92rem}
+  .feat > div:not(.shot){padding:1rem 1.1rem 1.2rem}
+  .feat > div:not(.shot) b{display:block;font-size:1.08rem;font-weight:900;margin-bottom:.2rem}
+  .feat > div:not(.shot) p{margin:0;color:var(--soft);font-size:.92rem}
 
   /* 画面の写真（横に流す） */
   .gallery{display:flex;gap:.9rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.4rem 1rem 1.2rem;margin:0 -1rem;scrollbar-width:thin}
