@@ -82,6 +82,7 @@ final class DecideCandTests: XCTestCase {
         var st = e.state
         let n13 = JSDate.make(2026, 11, 13, 9, 0, 0, tz)
         st["undo"] = nil
+        st["today"] = ["y": 2026, "m": 11, "d": 13]   // 今日の日付は state の today から読む
         let e13 = Engine(state: st, now: n13, timeZone: tz)
         e13.restoreCandidates("b")
         XCTAssertEqual(status(e13, "a"), "nakunatta", "日が過ぎた候補まで戻した")
@@ -89,6 +90,7 @@ final class DecideCandTests: XCTestCase {
         XCTAssertEqual(status(e13, "b"), "mikakutei")
         // 決まった日（13日）が過ぎたら、もう出さない
         let n14 = JSDate.make(2026, 11, 14, 9, 0, 0, tz)
+        st["today"] = ["y": 2026, "m": 11, "d": 14]
         let e14 = Engine(state: st, now: n14, timeZone: tz)
         XCTAssertFalse(e14.canRestoreCandidates("b"))
     }
