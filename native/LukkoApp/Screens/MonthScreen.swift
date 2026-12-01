@@ -328,6 +328,18 @@ struct WeekRow: View {
     @Environment(\.ink) private var ink
     /// 帯を運んでいるあいだ、指の下にある列（置ける日を縁どる）
     @State private var dropCol: Int?
+    /// 候補をまとめて見ているとき、押した候補（「この日に決める」を聞く。2.4）
+    @State private var candPick: String?
+
+    /// 「この日に決める」の小窓の見出し（例：「12月13日（日）19:00 の飲み会」）
+    private var candPickTitle: String {
+        guard let id = candPick, let ev = event(.string(id)) else { return "" }
+        let y = JS.int(ev["y"]), m = JS.int(ev["m"]), d = JS.int(ev["day"])
+        let dow = ["日", "月", "火", "水", "木", "金", "土"][Civil.weekday(y, m, d)]
+        let time = JS.truthy(ev["allDay"]) ? "" : " " + JS.string(ev["start"])
+        let title = JS.string(ev["title"])
+        return "\(m + 1)月\(d)日（\(dow)）\(time)\(title.isEmpty ? "" : "の" + title)"
+    }
 
     var body: some View {
         // 長押しで運べる予定（決まった・点線。シフト入力のあいだは運ばない）
@@ -396,6 +408,8 @@ struct WeekRow: View {
                 }
                 .frame(width: max(0, colW * CGFloat(b.span) - margin(b, "marginLeft") - margin(b, "marginRight")), height: barH)
                 .modifier(BarDrag(enabled: morph?.id != b.id && movable.contains(JS.string(b.id)), id: JS.string(b.id), title: b.text) { x in
+                    // 候補をまとめて見ているときに候補の帯を押した：「この日に決める」を聞く
+                    if focus?.contains(JS.string(b.id)) == true { candPick = JS.string(b.id); return }
                     // 帯を押した：押した所の列の日を開く（マスを押したのと同じ）
                     let col = min(6, max(0, b.c0 + Int((x + margin(b, "marginLeft")) / max(1, colW))))
                     tapDay(week.slots[col], col)
@@ -414,6 +428,19 @@ struct WeekRow: View {
             }
         }
         .clipped()
+        .confirmationDialog(candPickTitle, isPresented: Binding(get: { candPick != nil }, set: { if !$0 { candPick = nil } }), titleVisibility: .visible) {
+            Button("この日に決める") {
+                let id = candPick
+                candPick = nil
+                model.act { $0.decideCandidate(id.map { JSONValue.string($0) }) }
+            }
+            Button("開く") {
+                let id = candPick
+                candPick = nil
+                if let ev = id.flatMap({ event(.string($0)) }) { model.act { $0.openFor(ev, "month") } }
+            }
+            Button("やめる", role: .cancel) { candPick = nil }
+        }
         // 予定が変わった（置いた・元に戻した）ら、置き場所の縁を消す（運ぶのをやめたときに縁が残らないように）
         .onChange(of: model.state["events"]) { _, _ in dropCol = nil }
     }

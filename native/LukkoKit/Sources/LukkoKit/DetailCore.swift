@@ -16,6 +16,8 @@ public struct DetailView: Equatable {
     public var memoParts: [Part] = []
     public var link = "", linkLabel = ""
     public var candText = "", timeChanged = false, wantText = ""
+    /// 決まった候補から「候補に戻す」を出すか（片づけた候補の日が残っていて、予定の日が過ぎていない。2.4）
+    public var restoreCand = false
     public var wageShown = false, workHours = "", wage = "", breakText = ""
     /// 主ボタン（nil なら出さない）と、その動き（"restore" / "worked" / "confirm"）
     public var primaryLabel: String? = nil, primaryAction = ""
@@ -162,6 +164,7 @@ extension Engine {
             let g = JS.stableSorted(events.filter { $0["candId"] == ev["candId"] }) { a, b in JS.sign(Double(AppCore.evFrom(a) - AppCore.evFrom(b))) }
             v.candText = "候補 \((g.firstIndex { $0["id"] == ev["id"] } ?? -1) + 1)/\(g.count)"
         }
+        v.restoreCand = !restorableCandidates(ev).isEmpty
         v.timeChanged = st == "jisseki" && JS.truthy(ev["actualEnd"]) && ev["actualEnd"] != ev["end"]
         if let w = ev["want"], JS.truthy(w) { v.wantText = "希望 " + JS.string(w.array?.first) + "–" + JS.string((w.array?.count ?? 0) > 1 ? w.array?[1] : nil) }
         else if v.timeChanged { v.wantText = "予定 " + JS.string(ev["start"]) + "–" + JS.string(ev["end"]) }

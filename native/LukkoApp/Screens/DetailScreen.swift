@@ -121,6 +121,23 @@ struct DetailScreen: View {
                 .font(.system(size: 12)).foregroundStyle(v.askLate ? ink("sun") : ink("ink-mut")).padding(.top, 4)
                 .accessibilityIdentifier("detail.askBy")
             }
+            // 候補から決めた予定：片づけた候補ごと、点線に戻す（2.4。予定の日が過ぎるまで）
+            if v.restoreCand {
+                Button { model.act { $0.restoreCandidates($0.state["detailId"]) } } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.uturn.backward")
+                        Text("候補に戻す")
+                    }
+                    .font(.system(size: 13, weight: .semibold)).foregroundStyle(FormTone.teal)
+                    .padding(.horizontal, 14).frame(minHeight: 36)
+                    .overlay(Capsule().strokeBorder(FormTone.teal.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 2])))
+                    .contentShape(Rectangle()).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+                .accessibilityHint("片づけた候補の日も、点線に戻ります")
+                .accessibilityIdentifier("detail.restoreCand")
+            }
             if !v.wantText.isEmpty { Text(v.wantText).font(.system(size: 12)).foregroundStyle(ink("ink-mut")).padding(.top, 3) }
             if !v.place.isEmpty, let url = URL(string: v.placeHref) {
                 Button { openURL(url) } label: {
