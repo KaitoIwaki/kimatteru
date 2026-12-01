@@ -151,7 +151,7 @@ extension Engine {
             .init(label: l, value: .bool(k), sel: so["polite"] == .bool(k))
         }
         v.name = JS.truthy(so["name"]) ? JS.string(so["name"]) : ""
-        v.text = c.freeTextBlock(so, overlay: overlay)
+        v.text = Self.signed(c.freeTextBlock(so, overlay: overlay), so)
         v.sign = JS.truthy(so["sign"])
         v.toast = JS.truthy(state["shareToast"])
         v.toastMsg = JS.truthy(state["shareMsg"]) ? JS.string(state["shareMsg"]) : ""
@@ -162,6 +162,12 @@ extension Engine {
     public func setShareOpt(_ key: String, _ value: JSONValue) {
         haptic("light")
         set(["shareOpt": .object(Self.with(shareOpt(), [key: value]))])
+    }
+    /// 「LUKKO で作成」を入れるとき、送る文の最後に添える一行（2.4。リンクは付けない：LINE で大きな広告っぽいカードにならないように）
+    public static let shareSignLine = "― LUKKO で作成（『LUKKO』App Store で検索）"
+    static func signed(_ text: String, _ so: Obj) -> String {
+        JS.truthy(so["sign"]) && !text.isEmpty ? text + "
+" + shareSignLine : text
     }
     public func toggleShareSign() { setShareOpt("sign", .bool(!JS.truthy(shareOpt()["sign"]))) }
     /// 名前の欄（16 字まで。JS の slice(0,16) と同じく UTF-16 で数える）
@@ -174,7 +180,7 @@ extension Engine {
     /// 文字でコピー。copy は実際に写して、利用者に見せるひとことを返す
     public func copyFreeText(overlay: [Obj] = [], _ copy: (String) -> String) {
         haptic("light")
-        let msg = copy(core().freeTextBlock(shareOpt(), overlay: overlay))
+        let msg = copy(Self.signed(core().freeTextBlock(shareOpt(), overlay: overlay), shareOpt()))
         if !msg.isEmpty { toast(msg) }
         maybeAskReview("share")
     }
@@ -191,7 +197,7 @@ extension Engine {
         let mm = String(FM + 1)
         return .init(monthLabel: FM + 1, weekdays: (0..<7).map { wl[(($0 + ws) % 7 + 7) % 7] }, cells: c.shareCells(FY, FM, overlay: overlay),
                      lead: W.lead, title: W.title(FM + 1), legend: W.legend,
-                     signSub: JS.truthy(so["sign"]) ? "空いてる日だけを送れるカレンダー（App Store で「LUKKO」）" : "",
+                     signSub: JS.truthy(so["sign"]) ? "『LUKKO』App Store で検索" : "",
                      fileName: "LUKKO-空いてる日-\(FY)-\(mm.count < 2 ? "0" + mm : mm).png")
     }
 

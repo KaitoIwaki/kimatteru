@@ -131,6 +131,27 @@ struct MonthSubBar: View {
                 }
                 .buttonStyle(.plain)
             }
+            // 期限が近い・過ぎた「まだ」（2.4。全体の数。0 件なら出さない。期限切れを先に出す）
+            let dl: (late: Int, soon: Int) = { _ = model.state["events"]; return model.engine.deadlineCounts() }()
+            if dl.late > 0 || dl.soon > 0 {
+                let late = dl.late > 0
+                let tone = late ? DeadlineTone.late : DeadlineTone.soon
+                Button { model.act { e in e.haptic("light"); e.set(["screen": "list", "listTab": "undecided", "returnTo": "month"]) } } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: late ? "exclamationmark.circle.fill" : "hourglass.circle.fill")
+                        Text(late ? "期限切れ \(dl.late)" : "もうすぐ \(dl.soon)")
+                    }
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(tone)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(tone.opacity(0.1), in: Capsule())
+                    .overlay(Capsule().strokeBorder(tone.opacity(0.45)))
+                    .fixedSize()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(late ? "決める期限切れ \(dl.late)件" : "決める期限がもうすぐ \(dl.soon)件")
+                .accessibilityHint("まだの予定の一覧を開きます")
+                .accessibilityIdentifier("month.deadline")
+            }
             if h.shelfCount > 0 {
                 Button { model.act { e in e.haptic("light"); e.set(["screen": "list", "listTab": "undecided", "returnTo": "month"]) } } label: {
                     Text(h.shelfLabel).font(.system(size: 12)).foregroundStyle(ink("ink-soft")).lineLimit(1).truncationMode(.tail)
@@ -407,6 +428,10 @@ struct WeekRow: View {
                     }
                 }
                 .frame(width: max(0, colW * CGFloat(b.span) - margin(b, "marginLeft") - margin(b, "marginRight")), height: barH)
+                // 期限が近い・過ぎた「まだ」：帯の左上に小さな札（帯の色はそのまま。色だけでなく形でも分かる。2.4）
+                .overlay(alignment: .topLeading) {
+                    if L, let dl = model.engine.deadline(id: b.id) { DeadlineBadge(kind: dl).offset(x: -3, y: -5).allowsHitTesting(false) }
+                }
                 .modifier(BarDrag(enabled: morph?.id != b.id && movable.contains(JS.string(b.id)), id: JS.string(b.id), title: b.text) { x in
                     // 候補をまとめて見ているときに候補の帯を押した：「この日に決める」を聞く
                     if focus?.contains(JS.string(b.id)) == true { candPick = JS.string(b.id); return }
@@ -601,5 +626,25 @@ struct BarDrag: ViewModifier {
         } else {
             content.allowsHitTesting(false)
         }
+    }
+}
+
+/// 期限の色（期限切れは朱、もうすぐは橙。日曜・祝日の赤とは別の色）
+enum DeadlineTone {
+    static let late = Color(red: 0xD8 / 255, green: 0x57 / 255, blue: 0x4A / 255)
+    static let soon = Color(red: 0xE0 / 255, green: 0x90 / 255, blue: 0x1B / 255)
+}
+
+/// 帯の左上の小さな札：期限切れは「!」、もうすぐは砂時計
+struct DeadlineBadge: View {
+    let kind: Engine.Deadline
+    var body: some View {
+        let late = kind == .late
+        Image(systemName: late ? "exclamationmark" : "hourglass")
+            .font(.system(size: 7.5, weight: .black)).foregroundStyle(.white)
+            .frame(width: 13, height: 13)
+            .background(late ? DeadlineTone.late : DeadlineTone.soon, in: Circle())
+            .overlay(Circle().strokeBorder(.white, lineWidth: 1))
+            .accessibilityHidden(true)
     }
 }

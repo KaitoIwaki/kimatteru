@@ -196,6 +196,22 @@ struct ListRowView: View {
                                 .padding(.horizontal, 11).padding(.vertical, 5).overlay(Capsule().strokeBorder(ink("line")))
                         }
                         .buttonStyle(.borderless)
+                        // 期限が近い・過ぎた予定：決める期限をのばす（予定の日を越えない分だけ。2.4）
+                        if model.engine.deadline(id: row.key) != nil {
+                            let choices = model.engine.extendChoices(id: row.key)
+                            if !choices.isEmpty {
+                                Menu {
+                                    ForEach(choices, id: \.days) { c in
+                                        Button(c.label) { model.act { $0.extendAskBy(row.key, days: c.days) } }
+                                    }
+                                } label: {
+                                    Text("期限をのばす").font(.system(size: 12)).foregroundStyle(ink("ink-soft"))
+                                        .padding(.horizontal, 11).padding(.vertical, 5).overlay(Capsule().strokeBorder(ink("line")))
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityIdentifier("list.extendAskBy")
+                            }
+                        }
                     }
                     .padding(.top, 4)
                 }

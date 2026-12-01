@@ -420,6 +420,6 @@ public enum ShareCardDraw {
         ctx.fillStyle = "#55524A"
         ctx.fillText(L[2], x3 + 56, y)
 
-        signature(ctx, PAD, H - 96, 40, "LUKKO", d.signSub)
+        signature(ctx, PAD, H - 96, 40, d.signSub.isEmpty ? "LUKKO" : "LUKKO で作成", d.signSub)
     }
 }

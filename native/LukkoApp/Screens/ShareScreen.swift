@@ -136,8 +136,11 @@ struct ShareScreen: View {
                         }
                     }
                     .frame(width: 18, height: 18)
-                    Text("画像の下に「LUKKO で作成」の一言を入れる").font(.system(size: 12)).foregroundStyle(.white.opacity(0.6))
-                        .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("「LUKKO で作成」を入れる").font(.system(size: 12.5)).foregroundStyle(.white.opacity(0.8))
+                        Text("画像と文に入ります・リンクは付きません").font(.system(size: 11)).foregroundStyle(.white.opacity(0.5))
+                    }
+                    .multilineTextAlignment(.leading)
                 }
                 .contentShape(Rectangle())
             }
