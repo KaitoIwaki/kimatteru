@@ -166,8 +166,7 @@ extension Engine {
     /// 「LUKKO で作成」を入れるとき、送る文の最後に添える一行（2.4。リンクは付けない：LINE で大きな広告っぽいカードにならないように）
     public static let shareSignLine = "― LUKKO で作成（『LUKKO』App Store で検索）"
     static func signed(_ text: String, _ so: Obj) -> String {
-        JS.truthy(so["sign"]) && !text.isEmpty ? text + "
-" + shareSignLine : text
+        JS.truthy(so["sign"]) && !text.isEmpty ? text + "\n" + shareSignLine : text
     }
     public func toggleShareSign() { setShareOpt("sign", .bool(!JS.truthy(shareOpt()["sign"]))) }
     /// 名前の欄（16 字まで。JS の slice(0,16) と同じく UTF-16 で数える）
