@@ -71,4 +71,23 @@ final class DeadlineTests: XCTestCase {
         e.extendAskBy("a", days: 30)
         XCTAssertEqual((e.state["events"]?.array ?? []).first?["askBy"], ["y": 2026, "m": 11, "d": 10])
     }
+
+    func testExtendAcrossYearEnd() {
+        // 今日が 12月28日：1週間後は 2027年1月4日（予定は 1月10日）
+        let n = JSDate.make(2026, 11, 28, 9, 0, 0, tz)
+        var st = Engine.defaultState(now: n, tz: tz)
+        st["events"] = .array([.object(["id": "a", "type": "yoji", "title": "予定", "y": 2027, "m": 0, "day": 10, "start": "10:00", "end": "11:00",
+                                        "status": "mikakutei", "askBy": ["y": 2026, "m": 11, "d": 27], "updatedAt": 1])])
+        let e = Engine(state: st, now: n, timeZone: tz)
+        XCTAssertEqual(e.deadline(id: "a"), .late)
+        XCTAssertEqual(e.extendChoices(id: "a").map(\.days), [1, 3, 7])
+        e.extendAskBy("a", days: 7)
+        XCTAssertEqual((e.state["events"]?.array ?? []).first?["askBy"], ["y": 2027, "m": 0, "d": 4], "年をまたぐと日付がずれる")
+        XCTAssertNil(e.deadline(id: "a"))
+    }
+
+    func testDeadlineMapMatches() {
+        let e = engine([ev("late", 20, ask: (11, 10)), ev("soon", 20, ask: (11, 12)), ev("none", 20)])
+        XCTAssertEqual(e.deadlineMap(), ["late": .late, "soon": .soon])
+    }
 }

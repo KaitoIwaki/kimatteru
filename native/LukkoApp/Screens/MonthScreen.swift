@@ -136,16 +136,19 @@ struct MonthSubBar: View {
             if dl.late > 0 || dl.soon > 0 {
                 let late = dl.late > 0
                 let tone = late ? DeadlineTone.late : DeadlineTone.soon
+                let text = DeadlineTone.text(late: late, dark: ink.dark)
                 Button { model.act { e in e.haptic("light"); e.set(["screen": "list", "listTab": "undecided", "returnTo": "month"]) } } label: {
                     HStack(spacing: 4) {
                         Image(systemName: late ? "exclamationmark.circle.fill" : "hourglass.circle.fill")
                         Text(late ? "期限切れ \(dl.late)" : "もうすぐ \(dl.soon)")
                     }
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(tone)
+                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(text)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(tone.opacity(0.1), in: Capsule())
                     .overlay(Capsule().strokeBorder(tone.opacity(0.45)))
                     .fixedSize()
+                    // U-7：見た目はそのまま、押せる所だけ上下に広げる（44pt 近く）
+                    .padding(.vertical, 9).contentShape(Rectangle()).padding(.vertical, -9)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(late ? "決める期限切れ \(dl.late)件" : "決める期限がもうすぐ \(dl.soon)件")
@@ -365,6 +368,8 @@ struct WeekRow: View {
     var body: some View {
         // 長押しで運べる予定（決まった・点線。シフト入力のあいだは運ばない）
         let movable: Set<String> = JS.truthy(model.state["stamp"]) ? [] : Set(model.engine.movableIds())
+        // 期限が近い・過ぎた「まだ」（帯の札。週ごとに 1 回だけ数える）
+        let deadlines = model.engine.deadlineMap()
         ZStack(alignment: .topLeading) {
             // 地とタップ領域。帯はこの上に載る（帯を押しても、その列の日が開く。長押しで帯を運んで、別の日に置ける）
             HStack(spacing: 0) {
@@ -430,7 +435,7 @@ struct WeekRow: View {
                 .frame(width: max(0, colW * CGFloat(b.span) - margin(b, "marginLeft") - margin(b, "marginRight")), height: barH)
                 // 期限が近い・過ぎた「まだ」：帯の左上に小さな札（帯の色はそのまま。色だけでなく形でも分かる。2.4）
                 .overlay(alignment: .topLeading) {
-                    if L, let dl = model.engine.deadline(id: b.id) { DeadlineBadge(kind: dl).offset(x: -3, y: -5).allowsHitTesting(false) }
+                    if L, let dl = deadlines[JS.string(b.id)] { DeadlineBadge(kind: dl).offset(x: -3, y: -5).allowsHitTesting(false) }
                 }
                 .modifier(BarDrag(enabled: morph?.id != b.id && movable.contains(JS.string(b.id)), id: JS.string(b.id), title: b.text) { x in
                     // 候補をまとめて見ているときに候補の帯を押した：「この日に決める」を聞く
@@ -631,8 +636,18 @@ struct BarDrag: ViewModifier {
 
 /// 期限の色（期限切れは朱、もうすぐは橙。日曜・祝日の赤とは別の色）
 enum DeadlineTone {
+    /// 札の地・縁（白い記号が 3:1 以上になる濃さ）
     static let late = Color(red: 0xD8 / 255, green: 0x57 / 255, blue: 0x4A / 255)
-    static let soon = Color(red: 0xE0 / 255, green: 0x90 / 255, blue: 0x1B / 255)
+    static let soon = Color(red: 0xC7 / 255, green: 0x7A / 255, blue: 0x0A / 255)
+    /// 上の札の字（地との比が 4.5:1 以上。明るい画面は濃く、暗い画面は明るく）
+    static func text(late: Bool, dark: Bool) -> Color {
+        switch (late, dark) {
+        case (true, false): return Color(red: 0xB2 / 255, green: 0x3A / 255, blue: 0x2E / 255)
+        case (false, false): return Color(red: 0x9A / 255, green: 0x5B / 255, blue: 0x00 / 255)
+        case (true, true): return Color(red: 0xFF / 255, green: 0x8A / 255, blue: 0x7E / 255)
+        case (false, true): return Color(red: 0xF2 / 255, green: 0xB1 / 255, blue: 0x54 / 255)
+        }
+    }
 }
 
 /// 帯の左上の小さな札：期限切れは「!」、もうすぐは砂時計

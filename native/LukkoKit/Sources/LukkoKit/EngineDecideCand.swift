@@ -43,13 +43,17 @@ extension Engine {
         }
     }
 
-    /// 決まった予定から戻せる、片づけた候補（同じ候補の「無くなった」で、日が過ぎていないもの）
+    /// 決まった予定から戻せる、片づけた候補（一押しで決めたときに片づけた「無くなった」で、日が過ぎていないもの）
     func restorableCandidates(_ ev: Obj) -> [Obj] {
         guard ev["status"] == str("kakutei"), let cid = ev["candId"], JS.truthy(cid) else { return [] }
         let t = today, tn = Civil.dayNo(t.y, t.m, t.d)
         // 決まった予定の日が過ぎたら、もう戻さない（終わった予定を候補に戻しても意味がない）
         if Civil.dayNo(JS.int(ev["y"]), JS.int(ev["m"]), JS.int(ev["day"])) < tn { return [] }
-        return events.filter { $0["candId"] == cid && $0["id"] != ev["id"] && $0["status"] == str("nakunatta")
+        // 一押しで決めたとき、決めた予定と片づけた候補には同じ時刻（updatedAt）を付けている。
+        // それで「そのとき片づけた候補」だけを見分ける（決める前に自分で無くなったにした候補は戻さない。保存の形は変えない）。
+        // 決めたあとで予定を書き換えたら時刻がずれるので、そのときは戻せない（出さない）
+        let at = ev["updatedAt"]
+        return events.filter { $0["candId"] == cid && $0["id"] != ev["id"] && $0["status"] == str("nakunatta") && $0["updatedAt"] == at
             && Civil.dayNo(JS.int($0["y"]), JS.int($0["m"]), JS.int($0["day"])) >= tn }
     }
 

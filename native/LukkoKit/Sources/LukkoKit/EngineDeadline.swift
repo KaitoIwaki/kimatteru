@@ -26,6 +26,13 @@ extension Engine {
     public func deadline(id: JSONValue?) -> Deadline? { events.first { $0["id"] == id }.flatMap { deadline($0) } }
     public func extendChoices(id: JSONValue?) -> [ExtendChoice] { events.first { $0["id"] == id }.map { extendChoices($0) } ?? [] }
 
+    /// 期限が近い・過ぎた予定を id ごとに（月の画面で、帯ごとに予定を探さないように 1 回でまとめて）
+    public func deadlineMap() -> [String: Deadline] {
+        var m: [String: Deadline] = [:]
+        for e in events { if let d = deadline(e) { m[JS.string(e["id"])] = d } }
+        return m
+    }
+
     /// 全体の数（いま見ている月だけでなく）
     public func deadlineCounts() -> (late: Int, soon: Int) {
         var late = 0, soon = 0

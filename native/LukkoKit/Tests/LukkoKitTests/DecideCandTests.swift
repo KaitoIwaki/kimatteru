@@ -94,4 +94,29 @@ final class DecideCandTests: XCTestCase {
         let e14 = Engine(state: st, now: n14, timeZone: tz)
         XCTAssertFalse(e14.canRestoreCandidates("b"))
     }
+
+    func testRestoreOnlyWhatOneTapCleared() {
+        // 決める前に、14日の候補（c）を自分で無くなったにしていた：候補に戻すで c は戻さない
+        let e = engine()
+        var list = (e.state["events"]?.array ?? []).compactMap { $0.object }
+        for i in list.indices where list[i]["id"] == "c" { list[i]["status"] = "nakunatta"; list[i]["updatedAt"] = 5 }
+        e.set(["events": .array(list.map { .object($0) })])
+        e.decideCandidate("b")
+        e.advance(800)
+        XCTAssertEqual(e.state["undo"]?["text"], "13日に決定・候補1日を片づけ")
+        e.restoreCandidates("b")
+        XCTAssertEqual(status(e, "a"), "mikakutei")
+        XCTAssertEqual(status(e, "b"), "mikakutei")
+        XCTAssertEqual(status(e, "c"), "nakunatta", "自分で無くなったにした候補まで戻した")
+    }
+
+    func testNoRestoreAfterEditingTheDecidedEvent() {
+        // 決めたあとで予定を書き換えた（時刻がずれた）：候補に戻すは出さない
+        let e = engine()
+        e.decideCandidate("b")
+        e.advance(800)
+        e.advance(1000)
+        e.updateEvent("b", ["memo": "店を予約した"])
+        XCTAssertFalse(e.canRestoreCandidates("b"))
+    }
 }
