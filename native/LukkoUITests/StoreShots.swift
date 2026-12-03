@@ -101,10 +101,10 @@ final class StoreShots: XCTestCase {
         let title = app.textFields["form.title"]
         if title.waitForExistence(timeout: 5) { title.tap(); title.typeText("飲み会") }
         app.segmentedControls["form.status"].buttons.element(boundBy: 1).tap()
-        let row = app.buttons["form.row.決める期限"]
+        let row = app.descendants(matching: .any)["form.row.決める期限"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 3), "期限の行が出ない")
         row.tap()
-        let three = app.buttons["form.askBy.3日後"].firstMatch
+        let three = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "3日後")).firstMatch
         if three.waitForExistence(timeout: 3) { three.tap() }
         // キーボードを閉じる
         app.navigationBars.firstMatch.tap()

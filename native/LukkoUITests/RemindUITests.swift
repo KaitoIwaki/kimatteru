@@ -23,22 +23,28 @@ final class RemindUITests: XCTestCase {
         for _ in 0..<3 { cell.tap(); if addButton.waitForExistence(timeout: 3) { break } }
         addButton.tap()
         sleep(1)
-        let row = app.staticTexts["お知らせ"].firstMatch
+        // お知らせの行を押すと、その場に小さなメニュー（選ぶと閉じる。2 つ目はもう一度開いて選ぶ）
+        let row = app.descendants(matching: .any)["form.row.お知らせ"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "お知らせの行が無い")
         for _ in 0..<6 where !row.isHittable { app.swipeUp(); sleep(1) }
-        row.tap()
-        let dayBefore = app.buttons["form.remind.前日"].firstMatch
-        let hour = app.buttons["form.remind.1時間前"].firstMatch
-        XCTAssertTrue(dayBefore.waitForExistence(timeout: 5), "お知らせの丸が出ない")
-        XCTAssertTrue(app.staticTexts["2つまで選べます"].exists, "「2つまで選べます」が無い")
-        dayBefore.tap()
-        hour.tap()
-        XCTAssertTrue(app.staticTexts["前日・1時間前"].firstMatch.waitForExistence(timeout: 3), "2 つ選んでも「前日・1時間前」にならない")
-        XCTAssertTrue(app.staticTexts["前日と1時間前にお知らせします"].exists)
+        func pick(_ label: String) {
+            row.tap()
+            let item = app.buttons[label].firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "お知らせのメニューに「\(label)」が無い")
+            item.tap()
+            sleep(1)
+        }
+        func shows(_ text: String) -> Bool {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.waitForExistence(timeout: 3)
+        }
+        pick("前日")
+        pick("1時間前")
+        XCTAssertTrue(shows("前日・1時間前"), "2 つ選んでも「前日・1時間前」にならない")
+        XCTAssertTrue(shows("前日と1時間前にお知らせします"))
         let a = XCTAttachment(screenshot: app.screenshot()); a.name = "R00-two-reminders"; a.lifetime = .keepAlways; add(a)
-        // 3 つ目（10分前）を押すと、先に付けた「前日」が外れる
-        app.buttons["form.remind.10分前"].firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["1時間前・10分前"].firstMatch.waitForExistence(timeout: 3), "3 つ目で先に付けたほうが外れない")
+        // 3 つ目（10分前）を選ぶと、先に付けた「前日」が外れる
+        pick("10分前")
+        XCTAssertTrue(shows("1時間前・10分前"), "3 つ目で先に付けたほうが外れない")
     }
 }
 
@@ -66,7 +72,7 @@ final class AskByUITests: XCTestCase {
         for _ in 0..<3 { cell.tap(); if addButton.waitForExistence(timeout: 3) { break } }
         addButton.tap()
         sleep(1)
-        let row = app.buttons["form.row.決める期限"]
+        let row = app.descendants(matching: .any)["form.row.決める期限"].firstMatch
         XCTAssertFalse(row.exists, "塗りの予定に期限の行が出る")
         // 「まだ」にすると、期限の行が出る
         // 予定の画面の「決まった｜まだ」（後ろの日の画面にも「一覧｜時間」の切り替えがあるので、名前で探す）
@@ -75,8 +81,9 @@ final class AskByUITests: XCTestCase {
         seg.tap()
         XCTAssertTrue(row.waitForExistence(timeout: 3), "点線にしても期限の行が出ない")
         row.tap()
-        let three = app.buttons["form.askBy.3日後"].firstMatch
-        XCTAssertTrue(three.waitForExistence(timeout: 3), "期限の丸が出ない")
+        // その場のメニュー（「3日後」の下に日付が小さく出る）
+        let three = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "3日後")).firstMatch
+        XCTAssertTrue(three.waitForExistence(timeout: 3), "期限のメニューが出ない")
         three.tap()
         let a = XCTAttachment(screenshot: app.screenshot()); a.name = "K00-ask-by"; a.lifetime = .keepAlways; add(a)
         // 選ぶと「◯月◯日（◯）の朝9時に…」になる（選ぶ前は「期限の日の朝に…」）

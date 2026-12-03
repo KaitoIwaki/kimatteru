@@ -9,7 +9,9 @@ public struct Words: Equatable {
 public struct FormView {
     public struct Chip: Equatable {
         public var key: JSONValue; public var label: String; public var sel: Bool
-        public init(key: JSONValue, label: String, sel: Bool) { self.key = key; self.label = label; self.sel = sel }
+        /// メニューの小さな字（決める期限の日付など）
+        public var sub: String
+        public init(key: JSONValue, label: String, sel: Bool, sub: String = "") { self.key = key; self.label = label; self.sel = sel; self.sub = sub }
     }
     public struct Cell: Equatable {
         public var day: Int?, isMain: Bool, isExtra: Bool, isToday: Bool, color: String, weight: Int

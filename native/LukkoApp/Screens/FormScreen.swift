@@ -26,6 +26,8 @@ struct FormScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.ink) private var ink
     @FocusState private var focus: Field?
+    /// 種類を選ぶ小さな画面
+    @State private var typeSheet = false
 
     enum Field: Hashable { case title, link, place, memo, newType, newJob, hourly }
 
@@ -73,6 +75,8 @@ struct FormScreen: View {
             if !p.isEmpty && !["link", "place", "memo"].contains(p) { focus = nil }
         }
         .background(FormDismissGuard { cancel() })
+        // 種類を選ぶ小さな画面（行の中ではなく、画面ごとに付ける）
+        .sheet(isPresented: $typeSheet) { typeSheetBody }
         .modifier(AlertPresenter(scope: .form))
     }
 
@@ -158,23 +162,29 @@ struct FormScreen: View {
     // MARK: 決める期限（点線の予定だけ）
     @ViewBuilder func askSection(_ v: FormView) -> some View {
         Section {
-            FoldRow(title: "決める期限", value: v.askValue, open: v.askOpen) { model.act { $0.openRow("askBy") } }
-            if v.askOpen {
-                VStack(alignment: .leading, spacing: 9) {
-                    if !v.askChips.isEmpty {
-                        FlowLayout(spacing: 8) {
-                            ForEach(Array(v.askChips.enumerated()), id: \.offset) { _, c in
-                                FormChip(label: c.label, sel: c.sel, on: FormTone.teal) { model.act { $0.setAskBy(c.key.string) } }
-                                    .accessibilityIdentifier("form.askBy.\(c.label)")
-                            }
+            if v.askChips.isEmpty {
+                // 予定が今日・明日で選べる日が無い：メニューは出さず、わけを一言
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text("決める期限").font(.system(size: 14.5)).foregroundStyle(ink("ink"))
+                        Spacer()
+                        Text(v.askValue).font(.system(size: 14.5, weight: .medium)).foregroundStyle(ink("ink-faint"))
+                    }
+                    Text(v.askNote).font(.system(size: 12)).foregroundStyle(ink("ink-mut"))
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("form.row.決める期限")
+            } else {
+                // 押すと、その場に小さなメニュー（下の行は動かない）
+                // 期限を付けたら、行の下に「◯月◯日（◯）の朝9時に…」
+                MenuRow(title: "決める期限", value: v.askValue, note: v.askChips.first?.sel == true ? "" : v.askNote) {
+                    Section {
+                        ForEach(Array(v.askChips.enumerated()), id: \.offset) { _, c in
+                            // 選んでいるものをもう一度押しても外さない（外すのは「なし」）
+                            MenuItem(label: c.label, sub: c.sub, sel: c.sel) { if !c.sel { model.act { $0.setAskBy(c.key.string) } } }
                         }
                     }
-                    // 選べる日が無いときは、わけを少し大きく濃く
-                    Text(v.askNote).font(.system(size: v.askChips.isEmpty ? 13 : 11))
-                        .foregroundStyle(ink(v.askChips.isEmpty ? "ink-mut" : "ink-faint")).padding(.horizontal, 4)
                 }
-                .padding(.vertical, 6)
-                .listRowBackground(ink("bg2"))
             }
         }
     }
@@ -182,53 +192,81 @@ struct FormScreen: View {
     // MARK: 種類・勤務先
     @ViewBuilder func typeSection(_ v: FormView) -> some View {
         Section {
-            FoldRow(title: "種類", value: v.typeValue, open: v.rowTypeOpen, dot: ink.css(v.typeColor)) { model.act { $0.openRow("type") } }
-            if v.rowTypeOpen {
-                FlowLayout(spacing: 8) {
-                    ForEach(Array(v.chips.enumerated()), id: \.offset) { _, c in
-                        Button { model.act { $0.selectType(c.key) } } label: {
-                            Text(c.label).font(.system(size: 14, weight: c.sel ? .bold : .regular))
-                                .foregroundStyle(c.sel ? .white : ink("ink-mut"))
-                                .padding(.horizontal, 15).padding(.vertical, 10)
-                                .background(c.sel ? ink.css(c.color) : ink("card"), in: RoundedRectangle(cornerRadius: 13))
-                                .overlay { if !c.sel { RoundedRectangle(cornerRadius: 13).strokeBorder(ink("line")) } }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Button { model.act { $0.toggleNewType() } } label: {
-                        Text("＋ 種類").font(.system(size: 14)).foregroundStyle(ink("ink-soft"))
-                            .padding(.horizontal, 14).padding(.vertical, 10)
-                            .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(Palette.hex("#C9CDD4"), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
-                    }
-                    .buttonStyle(.plain)
+            // 種類は数が多く色もあるので、下から小さな画面で選ぶ
+            Button { focus = nil; typeSheet = true } label: {
+                HStack(spacing: 7) {
+                    Text("種類").font(.system(size: 14.5)).foregroundStyle(ink("ink")).layoutPriority(1)
+                    Spacer(minLength: 10)
+                    Circle().fill(ink.css(v.typeColor)).frame(width: 9, height: 9)
+                    Text(v.typeValue).font(.system(size: 14.5, weight: .medium)).foregroundStyle(ink("ink-mut")).lineLimit(1)
+                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(ink("ink-faint"))
                 }
-                .padding(.vertical, 6)
-                .listRowBackground(ink("bg2"))
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("form.row.種類")
             if v.jobPickerShown {
-                FoldRow(title: v.jobWordNew, value: v.jobValue, open: v.rowJobOpen) { model.act { $0.openRow("job") } }
-                if v.rowJobOpen {
-                    FlowLayout(spacing: 8) {
-                        ForEach(Array((v.jobChips + [v.jobNone]).enumerated()), id: \.offset) { _, c in
-                            FormChip(label: c.label, sel: c.sel, on: FormTone.teal) {
-                                model.act { e in if c.key == .null { e.clearJob() } else { e.pickJob(c.key) } }
-                            }
+                MenuRow(title: v.jobWordNew, value: v.jobValue) {
+                    ForEach(Array((v.jobChips + [v.jobNone]).enumerated()), id: \.offset) { _, c in
+                        MenuItem(label: c.label, sel: c.sel) {
+                            model.act { e in if c.key == .null { e.clearJob() } else { e.pickJob(c.key) } }
                         }
-                        Button {
-                            model.act { $0.startNewJob() }
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focus = .newJob }
-                        } label: {
-                            Text("＋ \(v.jobWordNew)").font(.system(size: 13)).foregroundStyle(ink("ink-mut"))
-                                .padding(.horizontal, 14).padding(.vertical, 8)
-                                .overlay(Capsule().strokeBorder(ink("line"), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
-                        }
-                        .buttonStyle(.plain)
                     }
-                    .padding(.vertical, 6)
-                    .listRowBackground(ink("bg2"))
+                    Divider()
+                    Button {
+                        model.act { $0.startNewJob() }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { focus = .newJob }
+                    } label: { Label("\(v.jobWordNew)を追加", systemImage: "plus") }
                 }
             }
         }
+    }
+
+    /// 種類を選ぶ小さな画面。選ぶと閉じる。「＋ 種類」は閉じてから、いつもの「新しい種類」の欄を出す
+    private var typeSheetBody: some View {
+        let v = model.engine.formView()
+        return VStack(alignment: .leading, spacing: 16) {
+            Text("種類").font(.system(size: 16, weight: .bold)).frame(maxWidth: .infinity)
+            FlowLayout(spacing: 8) {
+                ForEach(Array(v.chips.enumerated()), id: \.offset) { _, c in
+                    Button {
+                        model.act { e in e.haptic("light"); e.selectType(c.key) }
+                        typeSheet = false
+                    } label: {
+                        Text(c.label).font(.system(size: 14, weight: c.sel ? .bold : .regular))
+                            .foregroundStyle(c.sel ? .white : ink("ink-mut"))
+                            .padding(.horizontal, 15).padding(.vertical, 10)
+                            .background(c.sel ? ink.css(c.color) : ink("card"), in: RoundedRectangle(cornerRadius: 13))
+                            .overlay { if !c.sel { RoundedRectangle(cornerRadius: 13).strokeBorder(ink("line")) } }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("form.type.\(c.label)")
+                }
+                Button {
+                    typeSheet = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        model.act { $0.toggleNewType() }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { focus = .newType }
+                    }
+                } label: {
+                    Text("＋ 種類").font(.system(size: 14)).foregroundStyle(ink("ink-soft"))
+                        .padding(.horizontal, 14).padding(.vertical, 10)
+                        .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(Palette.hex("#C9CDD4"), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 20).padding(.top, 22)
+        .presentationDetents([.height(typeSheetHeight(v.chips.count)), .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(ink("card"))
+    }
+
+    /// 種類の数に合わせた高さ（1 行に 4 つほど並ぶ）
+    private func typeSheetHeight(_ n: Int) -> CGFloat {
+        let rows = CGFloat((n + 1 + 3) / 4)
+        return min(120 + rows * 50, 520)
     }
 
     /// 新しい種類（名前・12 色・やめる・この種類を追加）
@@ -400,20 +438,13 @@ struct FormScreen: View {
     // MARK: お知らせ・名前を隠す
     @ViewBuilder func remindSection(_ v: FormView) -> some View {
         Section {
-            FoldRow(title: "お知らせ", value: v.remindValue, open: v.rowRemindOpen) { model.act { $0.openRow("remind") } }
-            if v.rowRemindOpen {
-                VStack(alignment: .leading, spacing: 9) {
-                    FlowLayout(spacing: 8) {
-                        ForEach(Array(v.remindSeg.enumerated()), id: \.offset) { _, c in
-                            FormChip(label: c.label, sel: c.sel, on: FormTone.teal) { model.act { $0.toggleRemind(c.key) } }
-                                .accessibilityIdentifier("form.remind.\(c.label)")
-                        }
+            // 2 つ目は、もう一度開いて選ぶ（3 つ目を選ぶと、先に付けたほうが外れる）
+            MenuRow(title: "お知らせ", value: v.remindValue, note: v.remindNote) {
+                Section("2つまで選べます") {
+                    ForEach(Array(v.remindSeg.enumerated()), id: \.offset) { _, c in
+                        MenuItem(label: c.label, sel: c.sel) { model.act { $0.toggleRemind(c.key) } }
                     }
-                    if !v.remindNote.isEmpty { Text(v.remindNote).font(.system(size: 11)).foregroundStyle(ink("ink-faint")).padding(.horizontal, 4) }
-                    Text("2つまで選べます").font(.system(size: 11)).foregroundStyle(ink("ink-faint")).padding(.horizontal, 4)
                 }
-                .padding(.vertical, 6)
-                .listRowBackground(ink("bg2"))
             }
             Toggle(isOn: Binding(get: { v.secretOn }, set: { _ in model.act { $0.toggleSecret() } })) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -613,26 +644,45 @@ struct FormChevron: View {
     }
 }
 
-/// たたんだ行（名前・値・›）。押すと開閉
-struct FoldRow: View {
-    let title: String, value: String, open: Bool
-    var dot: Color? = nil
-    let tap: () -> Void
+/// 押すとその場に小さなメニューが出る行（決める期限・勤務先・お知らせ）。開いても下の行は動かない
+struct MenuRow<Content: View>: View {
+    let title: String, value: String
+    var note: String = ""
+    @ViewBuilder let content: () -> Content
     @Environment(\.ink) private var ink
     var body: some View {
-        Button(action: tap) {
-            HStack(spacing: 7) {
-                Text(title).font(.system(size: 14.5)).foregroundStyle(ink("ink")).layoutPriority(1)
-                Spacer(minLength: 10)
-                if let dot { Circle().fill(dot).frame(width: 9, height: 9) }
-                Text(value).font(.system(size: 14.5, weight: open ? .bold : .medium))
-                    .foregroundStyle(open ? FormTone.teal : ink("ink-mut")).lineLimit(1)
-                FormChevron(open: open)
+        VStack(alignment: .leading, spacing: 4) {
+            Menu {
+                content()
+            } label: {
+                HStack(spacing: 7) {
+                    Text(title).font(.system(size: 14.5)).foregroundStyle(ink("ink")).layoutPriority(1)
+                    Spacer(minLength: 10)
+                    Text(value).font(.system(size: 14.5, weight: .medium)).foregroundStyle(ink("ink-mut")).lineLimit(1)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(ink("ink-faint"))
+                }
+                .contentShape(Rectangle())
             }
-            .contentShape(Rectangle())
+            .menuOrder(.fixed)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("form.row.\(title)")
+            if !note.isEmpty { Text(note).font(.system(size: 11.5)).foregroundStyle(ink("ink-faint")) }
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("form.row.\(title)")
+    }
+}
+
+/// メニューの 1 項目。選んでいるものにチェック、日付などは小さな字で
+struct MenuItem: View {
+    let label: String
+    var sub: String = ""
+    let sel: Bool
+    let tap: () -> Void
+    var body: some View {
+        Button(action: tap) {
+            if sel { Label(label, systemImage: "checkmark") } else { Text(label) }
+            if !sub.isEmpty { Text(sub) }
+        }
     }
 }
 
