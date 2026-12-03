@@ -161,13 +161,17 @@ struct FormScreen: View {
             FoldRow(title: "決める期限", value: v.askValue, open: v.askOpen) { model.act { $0.openRow("askBy") } }
             if v.askOpen {
                 VStack(alignment: .leading, spacing: 9) {
-                    FlowLayout(spacing: 8) {
-                        ForEach(Array(v.askChips.enumerated()), id: \.offset) { _, c in
-                            FormChip(label: c.label, sel: c.sel, on: FormTone.teal) { model.act { $0.setAskBy(c.key.string) } }
-                                .accessibilityIdentifier("form.askBy.\(c.label)")
+                    if !v.askChips.isEmpty {
+                        FlowLayout(spacing: 8) {
+                            ForEach(Array(v.askChips.enumerated()), id: \.offset) { _, c in
+                                FormChip(label: c.label, sel: c.sel, on: FormTone.teal) { model.act { $0.setAskBy(c.key.string) } }
+                                    .accessibilityIdentifier("form.askBy.\(c.label)")
+                            }
                         }
                     }
-                    Text(v.askNote).font(.system(size: 11)).foregroundStyle(ink("ink-faint")).padding(.horizontal, 4)
+                    // 選べる日が無いときは、わけを少し大きく濃く
+                    Text(v.askNote).font(.system(size: v.askChips.isEmpty ? 13 : 11))
+                        .foregroundStyle(ink(v.askChips.isEmpty ? "ink-mut" : "ink-faint")).padding(.horizontal, 4)
                 }
                 .padding(.vertical, 6)
                 .listRowBackground(ink("bg2"))

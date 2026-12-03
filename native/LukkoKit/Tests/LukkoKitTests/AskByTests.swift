@@ -68,6 +68,18 @@ final class AskByTests: XCTestCase {
 
     private func draft(_ e: Engine) -> [String: JSONValue] { e.state["draft"]?.object ?? [:] }
 
+    func testFormNearEventShowsWhy() {
+        // 予定が明日：選べる期限が無いので、「なし」だけ出さずにわけを言う
+        let e = engine()
+        e.openNew(20, "month")
+        e.setStatus("mikakutei")
+        let v = e.formView()
+        XCTAssertTrue(v.askShown)
+        XCTAssertEqual(v.askValue, "なし")
+        XCTAssertTrue(v.askChips.isEmpty, "選べないのに丸が出る")
+        XCTAssertTrue(v.askNote.hasPrefix("予定の日が近いので、期限は付けられません"))
+    }
+
     func testFormPickAndSave() {
         let e = engine()
         e.openNew(25, "month")

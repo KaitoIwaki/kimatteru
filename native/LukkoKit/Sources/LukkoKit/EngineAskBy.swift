@@ -68,10 +68,17 @@ extension Engine {
         v.askOpen = dr["picking"] == "askBy"
         let cur = AskBy.date(dr)
         v.askValue = cur.map { AskBy.label($0) } ?? "なし"
-        v.askChips = [.init(key: .null, label: "なし", sel: cur == nil)] + askChoices(dr).map { c in
+        let choices = askChoices(dr)
+        // 予定が今日・明日で選べる日が無い（期限が付いてもいない）：「なし」だけ出さずに、わけを一言
+        if choices.isEmpty && cur == nil {
+            v.askChips = []
+            v.askNote = "予定の日が近いので、期限は付けられません（明日から予定の前日までの日を選べます）"
+            return
+        }
+        v.askChips = [.init(key: .null, label: "なし", sel: cur == nil)] + choices.map { c in
             .init(key: .string(c.key), label: c.label, sel: cur.map { $0 == (c.y, c.m, c.d) } ?? false)
         }
-        v.askNote = cur.map { "\(AskBy.label($0))の朝\(AskBy.notifyHour)時に、まだ決まっていなければお知らせします" } ?? "期限の日の朝に、まだ決まっていなければお知らせします"
+        v.askNote =cur.map { "\(AskBy.label($0))の朝\(AskBy.notifyHour)時に、まだ決まっていなければお知らせします" } ?? "期限の日の朝に、まだ決まっていなければお知らせします"
     }
 
     /// 予定の詳細に出す一行
