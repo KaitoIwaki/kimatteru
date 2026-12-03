@@ -78,7 +78,7 @@ extension Engine {
         v.askChips = [.init(key: .null, label: "なし", sel: cur == nil)] + choices.map { c in
             .init(key: .string(c.key), label: c.label, sel: cur.map { $0 == (c.y, c.m, c.d) } ?? false)
         }
-        v.askNote =cur.map { "\(AskBy.label($0))の朝\(AskBy.notifyHour)時に、まだ決まっていなければお知らせします" } ?? "期限の日の朝に、まだ決まっていなければお知らせします"
+        v.askNote = cur.map { "\(AskBy.label($0))の朝\(AskBy.notifyHour)時に、まだ決まっていなければお知らせします" } ?? "期限の日の朝に、まだ決まっていなければお知らせします"
     }
 
     /// 予定の詳細に出す一行
