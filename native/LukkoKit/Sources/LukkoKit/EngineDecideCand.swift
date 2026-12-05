@@ -43,6 +43,24 @@ extension Engine {
         }
     }
 
+    /// 「どうなった？」の小窓で候補の 1 つが決まったとき（2.4）：ほかのまだの候補を、聞かずにその場で片づける。
+    /// 決めた予定と片づけた候補に同じ時刻（updatedAt）を付けるので、あとで「候補に戻す」が使える。下の帯の「元に戻す」で、時刻も含めて全部戻る
+    func settleCandsNow(_ did: JSONValue?, _ ev0: Obj, _ prevDecided: Obj, _ others: [Obj]) {
+        let t = num(now)
+        let otherIds = others.map { $0["id"] ?? .null }
+        var p0 = prevDecided
+        for k in ["status", "start", "end", "want"] where p0[k] == nil { p0[k] = .null }
+        var prev: Obj = [JS.string(did): .object(p0)]
+        for o in others { prev[JS.string(o["id"])] = .object(["status": str("mikakutei")]) }
+        set(["events": eventsArray(events.map { e in
+            if e["id"] == did { return Self.with(e, ["updatedAt": t]) }
+            if otherIds.contains(e["id"] ?? .null) { return Self.with(e, ["status": str("nakunatta"), "updatedAt": t]) }
+            return e
+        })])
+        let cur = events.first { $0["id"] == did } ?? ev0
+        showUndo("\(JS.int(cur["day"]))日に決定・候補\(otherIds.count)日を片づけ", .object(["kind": str("many"), "prev": .object(prev)]))
+    }
+
     /// 決まった予定から戻せる、片づけた候補（一押しで決めたときに片づけた「無くなった」で、日が過ぎていないもの）
     func restorableCandidates(_ ev: Obj) -> [Obj] {
         guard ev["status"] == str("kakutei"), let cid = ev["candId"], JS.truthy(cid) else { return [] }

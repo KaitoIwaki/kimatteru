@@ -110,6 +110,38 @@ final class DecideCandTests: XCTestCase {
         XCTAssertEqual(status(e, "c"), "nakunatta", "自分で無くなったにした候補まで戻した")
     }
 
+    func testDialogDecidesInOneStep() {
+        // 「どうなった？」の小窓から 13日（b）を決める：聞かずに、ほかの候補もその場で片づく
+        let e = engine()
+        e.set(["candFocus": nil])
+        let b = (e.state["events"]?.array ?? []).compactMap { $0.object }.first { $0["id"] == "b" }!
+        e.openDialog(b, "confirm", nil)
+        e.dlgPrimary(settleCands: true)
+        e.advance(800)
+        XCTAssertEqual(status(e, "b"), "kakutei")
+        XCTAssertEqual(status(e, "a"), "nakunatta", "ほかの候補が片づかない")
+        XCTAssertEqual(status(e, "c"), "nakunatta")
+        XCTAssertEqual(status(e, "x"), "mikakutei", "別の候補まで片づけた")
+        XCTAssertFalse(JS.truthy(e.state["candAsk"]), "「ほかの候補を片づけますか？」が出る")
+        XCTAssertEqual(e.state["undo"]?["text"], "13日に決定・候補2日を片づけ")
+        // 一押しと同じく、あとから「候補に戻す」が使える
+        XCTAssertTrue(e.canRestoreCandidates("b"))
+        // 元に戻すと、全部点線に戻る
+        e.undoLast()
+        for id in ["a", "b", "c"] { XCTAssertEqual(status(e, id), "mikakutei", "元に戻すで \(id) が点線に戻らない") }
+    }
+
+    func testDialogDefaultStillAsks() {
+        // 既定（Web 版と同じ）は、いままでどおり聞く
+        let e = engine()
+        let b = (e.state["events"]?.array ?? []).compactMap { $0.object }.first { $0["id"] == "b" }!
+        e.openDialog(b, "confirm", nil)
+        e.dlgPrimary()
+        e.advance(800)
+        XCTAssertTrue(JS.truthy(e.state["candAsk"]))
+        XCTAssertEqual(status(e, "a"), "mikakutei")
+    }
+
     func testNoRestoreAfterEditingTheDecidedEvent() {
         // 決めたあとで予定を書き換えた（時刻がずれた）：候補に戻すは出さない
         let e = engine()

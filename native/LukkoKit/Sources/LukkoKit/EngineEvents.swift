@@ -322,7 +322,9 @@ extension Engine {
         set(["events": eventsArray(events.map { e in e["id"] == id ? Self.with(Self.with(e, patch), ["updatedAt": num(now)]) : e })])
     }
 
-    public func dlgPrimary() {
+    /// settleCands：候補の予定なら、ほかのまだの候補もその場で片づける（2.4・アプリから。1 段で決まる）。
+    /// 既定の false は Web 版と同じ（決まったあと「ほかの候補を片づけますか？」を聞く。正解表がこちら）
+    public func dlgPrimary(settleCands: Bool = false) {
         guard let d = state["dialog"]?.object else { return }
         let did = d["id"]
         if d["mode"] == str("worked") {
@@ -356,7 +358,9 @@ extension Engine {
             // その月の点線が全部片づいたら、回数に関係なく頼む（うれしい瞬間）
             self.later(600) { [weak self] in guard let self else { return }; self.maybeAskReview(self.monthCleared(ev0) ? "cleared" : "confirm") }
             let others = (ev0 != nil && JS.truthy(ev0!["candId"])) ? self.events.filter { $0["candId"] == ev0!["candId"] && $0["id"] != did && $0["status"] == self.str("mikakutei") } : []
-            if !others.isEmpty {
+            if settleCands, !others.isEmpty, let ev0, let prev {
+                self.settleCandsNow(did, ev0, prev, others)
+            } else if !others.isEmpty {
                 self.set(["candAsk": .object(["id": did ?? .null, "title": ev0!["title"] ?? .null, "ids": .array(others.map { $0["id"] ?? .null })])])
             } else if let prev {
                 self.undoPrevKeys = ["status", "start", "end", "want"]

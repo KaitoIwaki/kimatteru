@@ -128,8 +128,12 @@ struct MonthSubBar: View {
                         .padding(.horizontal, 10).padding(.vertical, 5)
                         .overlay(Capsule().strokeBorder(ink("ink-faint"), style: StrokeStyle(lineWidth: 1.3, dash: [3, 2])))
                         .fixedSize()
+                        // 見た目はそのまま、押せる所だけ上下に広げる（期限の札と同じ。44pt 近く）
+                        .padding(.vertical, 9).contentShape(Rectangle()).padding(.vertical, -9)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("まだ \(h.undecidedCount)件")
+                .accessibilityHint("まだの予定の一覧を開きます")
             }
             // 期限が近い・過ぎた「まだ」（2.4。全体の数。0 件なら出さない。期限切れを先に出す）
             let dl: (late: Int, soon: Int) = { _ = model.state["events"]; return model.engine.deadlineCounts() }()
@@ -390,7 +394,8 @@ struct WeekRow: View {
                             if on { dropCol = i } else if dropCol == i { dropCol = nil }
                         }
                         .accessibilityElement()
-                        .accessibilityLabel(sl.blank ? "" : scroll.map { "\($0.days[i].m + 1)月\(sl.day)日" } ?? "\(sl.day)日")
+                        // 読み上げ：日付に、その日の予定の数と、まだ・期限の数を添える（例：「5日、予定2件・まだ1件・期限切れ1件」）
+                        .accessibilityLabel(sl.blank ? "" : (scroll.map { "\($0.days[i].m + 1)月\(sl.day)日" } ?? "\(sl.day)日") + daySpeech(i, deadlines))
                         .accessibilityIdentifier(idOf(sl, i))
                         .accessibilityAddTraits(sl.blank ? [] : .isButton)
                 }
@@ -473,6 +478,21 @@ struct WeekRow: View {
         }
         // 予定が変わった（置いた・元に戻した）ら、置き場所の縁を消す（運ぶのをやめたときに縁が残らないように）
         .onChange(of: model.state["events"]) { _, _ in dropCol = nil }
+    }
+
+    /// マスの読み上げに添える一言（予定が無ければ空）
+    private func daySpeech(_ i: Int, _ deadlines: [String: Engine.Deadline]) -> String {
+        let bs = week.bars.filter { $0.c0 <= i && i < $0.c0 + $0.span }
+        let total = bs.count + (week.more.first { $0.col == i }?.n ?? 0)
+        guard total > 0 else { return "" }
+        var parts = ["予定\(total)件"]
+        let undecided = bs.filter { event($0.id)?["status"] == "mikakutei" }.count
+        let late = bs.filter { deadlines[JS.string($0.id)] == .late }.count
+        let soon = bs.filter { deadlines[JS.string($0.id)] == .soon }.count
+        if undecided > 0 { parts.append("まだ\(undecided)件") }
+        if late > 0 { parts.append("期限切れ\(late)件") }
+        if soon > 0 { parts.append("期限がもうすぐ\(soon)件") }
+        return "、" + parts.joined(separator: "・")
     }
 
     private func margin(_ b: MonthCore.Bar, _ k: String) -> CGFloat { CGFloat(b.style[k]?.number ?? 0) }

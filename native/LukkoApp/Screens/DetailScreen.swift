@@ -373,7 +373,7 @@ struct DialogSheet: View {
         }
         .frame(height: 16).padding(.top, 6).padding(.bottom, 18)
         VStack(spacing: 9) {
-            Button { model.act { $0.dlgPrimary() } } label: {
+            Button { model.act { $0.dlgPrimary(settleCands: true) } } label: {
                 Text(v.primaryLabel).font(.system(size: 15, weight: .bold)).foregroundStyle(.white).frame(maxWidth: .infinity).padding(15)
                     .background(ink.css(v.primaryBg), in: RoundedRectangle(cornerRadius: 15))
             }
