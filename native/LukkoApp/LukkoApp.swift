@@ -190,7 +190,7 @@ struct MainTabs: View {
                     Label { Text("空き状況") } icon: { Image(uiImage: SystemTabIcon.free).renderingMode(.original) }
                 }
                 Tab("まとめ", systemImage: "chart.bar", value: "report") { TabGate(active: model.tab == "report") { ReportScreen() } }
-                Tab("設定", systemImage: "gearshape", value: "settings") { SettingsScreen() }
+                Tab("設定", systemImage: "gearshape", value: "settings") { TabGate(active: model.tab == "settings") { SettingsScreen() } }
                 // 「＋」：今月を見ていれば今日、別の月ならその月の 1 日で新しい予定（このタブには移らない）
                 Tab("追加", systemImage: "plus", value: "add", role: .search) { Color.clear }
             }
@@ -207,7 +207,7 @@ struct MainTabs: View {
                 TabGate(active: model.tab == "report") { ReportScreen() }
                     .tabItem { Label("まとめ", systemImage: "chart.bar") }
                     .tag("report")
-                SettingsScreen()
+                TabGate(active: model.tab == "settings") { SettingsScreen() }
                     .tabItem { Label("設定", systemImage: "gearshape") }
                     .tag("settings")
                 Color.clear
@@ -251,7 +251,7 @@ struct MainTabs: View {
     }
 }
 
-/// 見えていないタブは描かない。中身（state）が変わるたびに、見えていない「まとめ」「空き状況」まで
+/// 見えていないタブは描かない（設定も。開いたままだと、予定が変わるたびに種類・勤務先ごとの数を数え直していた）。中身（state）が変わるたびに、見えていない「まとめ」「空き状況」まで
 /// 全部の予定を数え直していた（月を払うたびに重くなる元の 1 つ）。開いたときに、そのときの中身で描く
 struct TabGate<Content: View>: View {
     let active: Bool

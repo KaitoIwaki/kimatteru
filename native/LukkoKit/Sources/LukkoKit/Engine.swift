@@ -100,7 +100,15 @@ public final class Engine {
     }
 
     // MARK: 便利なもの
-    var events: [Obj] { (state["events"]?.array ?? []).compactMap { $0.object } }
+    /// 予定（オブジェクトだけ）。同じ配列のあいだは索引に取っておいたものを返す（呼ぶたびに全件を作り直さない）
+    var events: [Obj] { eventIndex.objs }
+    var eventIndex: EventDayIndex { EventDayIndex.of(state["events"]?.array ?? []) }
+    /// id で予定を引く（全件を前から探さない）。id が文字でなければ、これまでどおり前から探す
+    public func event(id: JSONValue?) -> Obj? {
+        let ix = eventIndex
+        if case .string(let s)? = id { return ix.indexById[s].map { ix.objs[$0] } }
+        return ix.objs.first { $0["id"] == id }
+    }
     var settings: Obj { state["settings"]?.object ?? [:] }
     var today: (y: Int, m: Int, d: Int) {
         let t = state["today"]?.object ?? [:]

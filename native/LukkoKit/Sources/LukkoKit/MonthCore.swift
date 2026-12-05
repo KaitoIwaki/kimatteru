@@ -133,7 +133,7 @@ extension AppCore {
     public func buildWeeks(_ Y: Int, _ M: Int, lanes lanesN: Int = MonthCore.maxLanes, overlay: [[String: JSONValue]] = [], wageOn: Bool, dark: Bool, sysZoom: Double = 1) -> [MonthCore.Week] {
         // 予定が変わっていなければ、前に作った週をそのまま使う（前後の月も描くので、払うたびに作り直さない）
         let ix = EventDayIndex.of(state["events"]?.array ?? [])
-        let key = MonthWeeksKey(settings: state["settings"], types: state["types"], jobs: state["jobs"], today: state["today"],
+        let key = MonthWeeksKey(settings: MonthWeeksKey.drawSettings(state["settings"]), types: state["types"], jobs: state["jobs"], today: state["today"],
                                 y: Y, m: M, lanes: lanesN, wageOn: wageOn, dark: dark, sysZoom: sysZoom, overlay: overlay)
         if let hit = ix.cachedWeeks(key) { return hit }
         let weeks = buildWeeksRaw(Y, M, lanes: lanesN, overlay: overlay, wageOn: wageOn, dark: dark, sysZoom: sysZoom, index: ix)

@@ -371,7 +371,7 @@ struct WeekRow: View {
 
     var body: some View {
         // 長押しで運べる予定（決まった・点線。シフト入力のあいだは運ばない）
-        let movable: Set<String> = JS.truthy(model.state["stamp"]) ? [] : Set(model.engine.movableIds())
+        let movable: Set<String> = JS.truthy(model.state["stamp"]) ? [] : model.engine.movableIdSet()
         // 期限が近い・過ぎた「まだ」（帯の札。週ごとに 1 回だけ数える）
         let deadlines = model.engine.deadlineMap()
         ZStack(alignment: .topLeading) {
@@ -486,7 +486,7 @@ struct WeekRow: View {
         let total = bs.count + (week.more.first { $0.col == i }?.n ?? 0)
         guard total > 0 else { return "" }
         var parts = ["予定\(total)件"]
-        let undecided = bs.filter { event($0.id)?["status"] == "mikakutei" }.count
+        let undecided = bs.filter { model.engine.eventStatus($0.id) == "mikakutei" }.count
         let late = bs.filter { deadlines[JS.string($0.id)] == .late }.count
         let soon = bs.filter { deadlines[JS.string($0.id)] == .soon }.count
         if undecided > 0 { parts.append("まだ\(undecided)件") }
@@ -501,9 +501,7 @@ struct WeekRow: View {
         if let s = scroll { let r = s.days[i]; return (r.y, r.m, r.d) }
         return sl.blank ? nil : (y, m, sl.day)
     }
-    private func event(_ id: JSONValue) -> [String: JSONValue]? {
-        (model.state["events"]?.array ?? []).lazy.compactMap { $0.object }.first { $0["id"] == id }
-    }
+    private func event(_ id: JSONValue) -> [String: JSONValue]? { model.engine.event(id: id) }
 
     private func idOf(_ sl: MonthCore.Slot, _ i: Int) -> String {
         if let s = scroll { return s.days[i].y == s.cur.y && s.days[i].m == s.cur.m ? "month.day.\(sl.day)" : "" }

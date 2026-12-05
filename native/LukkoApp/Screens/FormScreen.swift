@@ -28,6 +28,8 @@ struct FormScreen: View {
     @FocusState private var focus: Field?
     /// 種類を選ぶ小さな画面
     @State private var typeSheet = false
+    /// キーボードをしまってから閉じるまでの間（二度押し止め）
+    @State private var closing = false
 
     enum Field: Hashable { case title, link, place, memo, newType, newJob, hourly }
 
@@ -81,12 +83,26 @@ struct FormScreen: View {
     }
 
     private func save() {
-        focus = nil
-        model.act { e in e.haptic("light"); e.save() }
+        afterKeyboard { model.act { e in e.haptic("light"); e.save() } }
     }
     private func cancel() {
+        afterKeyboard { model.act { $0.cancelForm() } }
+    }
+
+    /// キーボードをしまいきってから、この画面を閉じる。
+    /// キーボードを出したまま閉じると、実機でまれに後ろの画面（日の画面など）が上へずれたまま残っていた
+    /// （キーボードが下がる動きと、この画面が閉じる動きが重なるとき）。しまう間に二度押しても 1 回だけ
+    private func afterKeyboard(_ run: @escaping () -> Void) {
+        guard !closing else { return }
+        let typing = focus != nil
         focus = nil
-        model.act { $0.cancelForm() }
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        guard typing else { run(); return }
+        closing = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            closing = false
+            run()
+        }
     }
 
     /// 画面の下の「保存」（すりガラス。地は種類の色を 35% 暗くした色）

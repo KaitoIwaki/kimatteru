@@ -35,4 +35,8 @@ extension Engine {
 extension Engine {
     /// 長押しで運べる予定の id
     public func movableIds() -> [String] { events.filter { canMove($0) }.map { JS.string($0["id"]) } }
+    /// 運べる予定の id（予定が同じあいだは 1 回だけ作る。月の 1 段ごとに呼ばれる）
+    public func movableIdSet() -> Set<String> { eventIndex.memo("movable") { Set(movableIds()) } }
+    /// 予定の状態（kakutei・mikakutei など）。見つからなければ空
+    public func eventStatus(_ id: JSONValue?) -> String { JS.string(event(id: id)?["status"]) }
 }

@@ -17,6 +17,28 @@ public final class EventDayIndex {
     /// この索引（＝この予定の配列）から作った月の週。設定などが同じなら作り直さない
     private var weeksCache: [(key: MonthWeeksKey, weeks: [MonthCore.Week])] = []
     private let lock = NSLock()
+    /// この予定の配列から作った値（id の引き、期限、運べる予定など）。予定が変われば索引ごと作り直すので、古い値は残らない
+    private var memos: [String: Any] = [:]
+
+    /// 予定が同じあいだは 1 回だけ作る（画面の 1 段・1 行ごとに全件を見直さないように）
+    func memo<T>(_ key: String, _ make: () -> T) -> T {
+        lock.lock()
+        if let v = memos[key] as? T { lock.unlock(); return v }
+        lock.unlock()
+        let v = make()
+        lock.lock(); memos[key] = v; lock.unlock()
+        return v
+    }
+
+    /// id（文字）から、何番目の予定か（同じ id が 2 つあれば先のほう）
+    var indexById: [String: Int] {
+        memo("byId") {
+            var d: [String: Int] = [:]
+            d.reserveCapacity(objs.count)
+            for (i, e) in objs.enumerated() { if case .string(let s)? = e["id"], d[s] == nil { d[s] = i } }
+            return d
+        }
+    }
 
     init(_ arr: [JSONValue]) {
         source = arr
@@ -84,4 +106,12 @@ struct MonthWeeksKey: Equatable {
     var settings: JSONValue?, types: JSONValue?, jobs: JSONValue?, today: JSONValue?
     var y: Int, m: Int, lanes: Int, wageOn: Bool, dark: Bool, sysZoom: Double
     var overlay: [[String: JSONValue]]
+
+    /// 月の絵に関係ない設定（時刻や回数の記録）。これが変わっても、月を作り直さない
+    static let volatileSettings: [String] = ["lastSyncAt", "lastAutoBackup", "lastExportAt", "lastImport", "lastReviewAsk", "confirmCount", "lastSeenVersion", "celebratedMonths"]
+    static func drawSettings(_ s: JSONValue?) -> JSONValue? {
+        guard case .object(var o)? = s else { return s }
+        for k in volatileSettings { o.removeValue(forKey: k) }
+        return .object(o)
+    }
 }

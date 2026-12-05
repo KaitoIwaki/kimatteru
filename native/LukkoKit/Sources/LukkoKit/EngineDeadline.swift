@@ -23,26 +23,23 @@ extension Engine {
     }
 
     /// 画面から：予定の id で
-    public func deadline(id: JSONValue?) -> Deadline? { events.first { $0["id"] == id }.flatMap { deadline($0) } }
-    public func extendChoices(id: JSONValue?) -> [ExtendChoice] { events.first { $0["id"] == id }.map { extendChoices($0) } ?? [] }
+    public func deadline(id: JSONValue?) -> Deadline? { deadlineMap()[JS.string(id)] }
+    public func extendChoices(id: JSONValue?) -> [ExtendChoice] { event(id: id).map { extendChoices($0) } ?? [] }
 
     /// 期限が近い・過ぎた予定を id ごとに（月の画面で、帯ごとに予定を探さないように 1 回でまとめて）
     public func deadlineMap() -> [String: Deadline] {
-        var m: [String: Deadline] = [:]
-        for e in events { if let d = deadline(e) { m[JS.string(e["id"])] = d } }
-        return m
+        let t = today
+        return eventIndex.memo("deadline:\(Civil.dayNo(t.y, t.m, t.d))") {
+            var m: [String: Deadline] = [:]
+            for e in events { if let d = deadline(e) { m[JS.string(e["id"])] = d } }
+            return m
+        }
     }
 
     /// 全体の数（いま見ている月だけでなく）
     public func deadlineCounts() -> (late: Int, soon: Int) {
         var late = 0, soon = 0
-        for e in events {
-            switch deadline(e) {
-            case .late: late += 1
-            case .soon: soon += 1
-            case nil: break
-            }
-        }
+        for d in deadlineMap().values { if d == .late { late += 1 } else { soon += 1 } }
         return (late, soon)
     }
 

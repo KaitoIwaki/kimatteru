@@ -45,7 +45,7 @@ extension AppCore {
     /// start 日（週のいちばん左）から 7 日の週。帯の積み方・色・「+N件」は buildWeeks と同じ
     public func buildScrollWeek(_ start: Int, lanes lanesN: Int = MonthCore.maxLanes, overlay: [[String: JSONValue]] = [], wageOn: Bool, dark: Bool, sysZoom: Double = 1) -> MonthCore.ScrollWeek {
         let ix = EventDayIndex.of(state["events"]?.array ?? [])
-        let ctx = MonthWeeksKey(settings: state["settings"], types: state["types"], jobs: state["jobs"], today: state["today"],
+        let ctx = MonthWeeksKey(settings: MonthWeeksKey.drawSettings(state["settings"]), types: state["types"], jobs: state["jobs"], today: state["today"],
                                 y: 0, m: 0, lanes: lanesN, wageOn: wageOn, dark: dark, sysZoom: sysZoom, overlay: [])
         if let hit = ScrollWeekCache.shared.get(ix, ctx, start, overlay) { return hit }
         let w = buildScrollWeekRaw(start, lanes: lanesN, overlay: overlay, wageOn: wageOn, dark: dark, sysZoom: sysZoom, index: ix)

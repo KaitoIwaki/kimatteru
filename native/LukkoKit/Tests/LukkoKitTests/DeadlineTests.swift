@@ -86,6 +86,20 @@ final class DeadlineTests: XCTestCase {
         XCTAssertNil(e.deadline(id: "a"))
     }
 
+    func testLookupsFollowChanges() {
+        // id で引く・期限・運べる予定は、予定が同じあいだ取っておく。変えたら新しい中身になる
+        let e = engine([ev("a", 20, ask: (11, 10)), ev("b", 21)])
+        XCTAssertEqual(e.event(id: "b")?["day"], 21)
+        XCTAssertEqual(e.deadlineMap(), ["a": .late])
+        XCTAssertEqual(e.movableIdSet(), ["a", "b"])
+        e.updateEvent("b", ["day": 22, "status": "nakunatta"])
+        XCTAssertEqual(e.event(id: "b")?["day"], 22, "変えたあとも古い予定を返す")
+        XCTAssertEqual(e.movableIdSet(), ["a"], "無くなった予定を運べるまま")
+        e.extendAskBy("a", days: 3)
+        XCTAssertEqual(e.deadlineMap(), [:], "期限をのばしたのに期限切れのまま")
+        XCTAssertNil(e.event(id: "zz"))
+    }
+
     func testDeadlineMapMatches() {
         let e = engine([ev("late", 20, ask: (11, 10)), ev("soon", 20, ask: (11, 12)), ev("none", 20)])
         XCTAssertEqual(e.deadlineMap(), ["late": .late, "soon": .soon])

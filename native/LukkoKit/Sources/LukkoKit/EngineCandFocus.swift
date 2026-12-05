@@ -11,10 +11,13 @@ extension Engine {
     /// 今まとめて見ている候補。無ければ nil
     public func candFocus() -> CandFocus? {
         guard let cid = state["candFocus"], JS.truthy(cid) else { return nil }
-        let g = events.filter { $0["candId"] == cid && $0["status"] == "mikakutei" }
-        guard !g.isEmpty else { return nil }
-        let title = JS.string(g.first?["title"])
-        return CandFocus(title: title.isEmpty ? "予定" : title, ids: Set(g.map { JS.string($0["id"]) }))
+        // 予定が同じあいだは 1 回だけ（月の 1 段ごとに呼ばれる）
+        return eventIndex.memo("cand:" + JS.string(cid)) { () -> CandFocus? in
+            let g = events.filter { $0["candId"] == cid && $0["status"] == "mikakutei" }
+            guard !g.isEmpty else { return nil }
+            let title = JS.string(g.first?["title"])
+            return CandFocus(title: title.isEmpty ? "予定" : title, ids: Set(g.map { JS.string($0["id"]) }))
+        }
     }
 
     /// 詳細から：その予定の候補を月の画面でまとめて見る（いちばん早い候補の月へ）

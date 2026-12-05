@@ -300,6 +300,12 @@ final class AppModel {
         saveTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_200_000_000)
             if Task.isCancelled { return }
+            // 「決まった」の帯の動き・お祝いの最中は書かない（書くあいだ画面が止まり、動きがカクつく）。長くても 3 秒まで待つ
+            for _ in 0..<30 {
+                guard let s = self, s.barCelebration != nil || s.milestone != nil || JS.truthy(s.state["morph"]) else { break }
+                try? await Task.sleep(nanoseconds: 100_000_000)
+                if Task.isCancelled { return }
+            }
             self?.flush()
         }
     }

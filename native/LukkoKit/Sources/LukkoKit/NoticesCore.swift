@@ -101,11 +101,18 @@ public enum NoticesCore {
             if e["type"] != .string("baito") || e["status"] != .string("kakutei") || JS.truthy(e["allDay"]) { return false }
             return endMs(e) <= now
         }
-        let dueIds = due.map { "shift-" + JS.string($0["id"]) }
-        var out = notices.filter { n in n["kind"] != .string(kindShift) || dueIds.contains { n["id"] == .string($0) } }
+        // 照らし合わせは Set で（記録しないシフトが溜まっても、毎分の計算が 2 乗で重くならないように）
+        let dueIds = Set(due.map { "shift-" + JS.string($0["id"]) })
+        var out = notices.filter { n in
+            guard n["kind"] == .string(kindShift) else { return true }
+            if case .string(let s)? = n["id"] { return dueIds.contains(s) }
+            return false
+        }
+        var have = Set(out.compactMap { n -> String? in if case .string(let s)? = n["id"] { return s }; return nil })
         for e in due {
             let id = "shift-" + JS.string(e["id"])
-            if out.contains(where: { $0["id"] == .string(id) }) { continue }
+            if have.contains(id) { continue }
+            have.insert(id)
             out.append(.object(["id": .string(id), "kind": .string(kindShift), "eventId": e["id"] ?? .null,
                                 "title": .string("\(JS.string(e["title"]))、おつかれさまでした"),
                                 "body": .string("働いた時間を記録しますか？（予定 \(JS.string(e["start"]))–\(JS.string(e["end"]))）"),
