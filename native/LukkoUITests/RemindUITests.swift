@@ -26,10 +26,11 @@ final class RemindUITests: XCTestCase {
         // お知らせの行を押すと、その場に小さなメニュー（選ぶと閉じる。2 つ目はもう一度開いて選ぶ）
         let row = app.descendants(matching: .any)["form.row.お知らせ"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "お知らせの行が無い")
-        // 題名の欄のキーボードが出たままだと、行の上にキーボードが重なって押せない。先にしまう
-        app.navigationBars.firstMatch.tap()
-        sleep(1)
-        for _ in 0..<6 where !row.isHittable { app.swipeUp(); sleep(1) }
+        // 題名の欄のキーボードが出たままなので、行がキーボードの下に隠れていると押せない（押すとキーボードに当たる）。
+        // 行がキーボードより上に来るまで、画面を上へ送る
+        let kb = app.keyboards.firstMatch
+        func hidden() -> Bool { !row.isHittable || (kb.exists && row.frame.maxY > kb.frame.minY - 8) }
+        for _ in 0..<8 where hidden() { app.swipeUp(); sleep(1) }
         func pick(_ label: String) {
             row.tap()
             let item = app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
