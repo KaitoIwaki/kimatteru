@@ -23,7 +23,8 @@ public final class EventDayIndex {
     /// 予定が同じあいだは 1 回だけ作る（画面の 1 段・1 行ごとに全件を見直さないように）
     func memo<T>(_ key: String, _ make: () -> T) -> T {
         lock.lock()
-        if let v = memos[key] as? T { lock.unlock(); return v }
+        // 「まだ作っていない」と「作った結果が nil」を分ける（memos[key] as? T だと、T が Optional のとき無いのに nil で当たる）
+        if let any = memos[key], let v = any as? T { lock.unlock(); return v }
         lock.unlock()
         let v = make()
         lock.lock(); memos[key] = v; lock.unlock()
